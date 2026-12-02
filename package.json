@@ -24,6 +24,7 @@
     "test:invariants": "vitest run --root . tests/invariants/",
     "test:regression": "node scripts/run-regression-tests.mjs",
     "test:electron": "npm run build:client && node scripts/run-electron-smoke.mjs",
+    "test:champion": "npm run build:client && node scripts/run-le-champion-check.mjs",
     "demo:sync": "npm start -- --demo-sync"
   },
   "engines": {
