@@ -1,0 +1,243 @@
+# Lines of songs-library/ that look like chords but are parsed as lyrics (see chords.test.ts).
+# Fix the song or the parser, then refresh this file. One line: file | line | reason.
+# chord lines: 74852
+Alain Bashung - Aucun expres.txt | G F#; F# | unknown chord
+Alain Chamfort - Manureva.txt | Em C/E Em | after a chord line
+Alain Souchon - Et si en plus il n'y a personne.txt | F Bbmaj7 Gm6/Bb_C | unknown chord
+Alain Souchon - Foule sentimentale.txt | Em Am D7_B7 | unknown chord
+Amel Bent - où je vais.txt | Bbm/F_Ab6/F Bbm/F Ab5/Eb | unknown chord
+Amel Bent - où je vais.txt | Bbm7 Eb Edim7 Fsus4-F | unknown chord
+Amel Bent - où je vais.txt | Bbm7 Ab/C Fm9_Fm | unknown chord
+Amel Bent - où je vais.txt | Bbm6/G C11 C7 Bbm/_Ab6/F | unknown chord
+Amel Bent - où je vais.txt | Bbm7 Eb Ebdim7 Fsus4-F | unknown chord
+Amel Bent - où je vais.txt | Bbm7 Ab/C Fm2-Fm Gb | unknown chord
+Annie Cordy - Tata Yoyo.txt | Am7 Bb7(dim) G6 Em7 Am7 D7 | unknown chord
+Annie Cordy - Tata Yoyo.txt | C Bb7(dim) G6 Em7 Am7 D7 | unknown chord
+Antonio Carlos Jobim - Desafinado.txt | G7M Gm6 F#m7 Fo | unknown chord
+Barbara - L'aigle noir.txt | G#4, G# C# | unknown chord
+Be a Star - Jingles.txt | Bm9 E7_C#m7 F#m7 | unknown chord
+Be a Star - Jingles.txt | Bm9 E7_C#m7 F#m7 A7sus | unknown chord
+Beach boys - Good Vibrations.txt | G C/G G7 C/G G C/G G7 C/G, F Bb/F F7 Bb/F | unknown chord
+Billy Joel - For the longuest time.txt | Eb Eb/D__Eb/C__Eb/Bb__F Bb | unknown chord
+Billy Joel - For the longuest time.txt | Eb Eb/D_Eb/C_Eb/Bb__F Bb | unknown chord
+Billy Joel - New York State of Mind.txt | | Dm9 Em7 F | Dm9 | F/G | | after a chord line
+Billy Joel - New York State of Mind.txt | | F | A7 | Dm | Bb9 | | after a chord line
+Billy Joel - New York State of Mind.txt | C/F | F/G | Am D7| D7 | Am | G F/G | | unknown chord
+Billy Joel - New York State of Mind.txt | C/F | F/G | Am D9| D9 | Am G| G E7 | | unknown chord
+Billy Joel - New York State of Mind.txt | C/F | F/G | Am D9| D9 | Am G| G F/G | | unknown chord
+Black Wonderful life.txt | Asus4_Am_Asus4_Am Em F#m11 G6 | unknown chord
+Bob Marley - Redemption song.txt | G Em C_C/B D | unknown chord
+Buggles - Video killed the radio star.txt | C/G G F* Fadd9 Fadd9 (NC) | unknown chord
+Buggles - Video killed the radio star.txt | C/E_Dm_Gsus4_G C/E Dm Gsus4 G | unknown chord
+Camille - 1,2,3.txt | Am C F7 E+ | after a chord line
+Cat Stevens - Wild World.txt | G F C Dm_E | unknown chord
+Charles Aznavour - La Bohème.txt | Cm Fm | after a chord line
+Charles Aznavour - Qui.txt | C6/E D7/A Gadd11 Cmaj7 | unknown chord
+Chicago - You're my inspiration.txt | B-C#-B/E#-C#-B F#sus4/E F#sus4 | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - All I Want For Christmas Is You.txt | Gmaj7 Em7 Am9 Ebdim_D7 | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - God Rest Ye Merry, Gentlemen.txt | E7_Am G7 B7 Em D | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - God Rest Ye Merry, Gentlemen.txt | E7_Am G Em D | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - Les anges dans nos campagnes.txt | Dm C F Bb F/C_C | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - Les anges dans nos campagnes.txt | Dm C F Bb F/C_C F | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - O Tannenbaum, mon beau sapin.txt | F Bb Dm7_D7_Gm | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - We wish you a Merry Christmas.txt | B7 Em7 C A7_D7 G | unknown chord
+Choeur de Noël dans le métropolitain qu'il est bien - We wish you a Merry Christmas.txt | G D Em7 D7 C A7_D7 G | unknown chord
+Chuck Berry - Johnny B Goode.txt | F# F#7* F# | unknown chord
+Claude Nougaro - Armstrong.txt | Gm D7 Gm Cm_Gm D7 Gm | unknown chord
+Claude Nougaro - Armstrong.txt | Gm D7/A_Gm/Bb C- | unknown chord
+Claude Nougaro - Bidonville-rec2504.txt | A7 | A7dim D7 | unknown chord
+Coldplay - the Scientist.txt | F C/F F6/9 C/G Csus4 C | unknown chord
+Coqs en Pâte - verrines de poire au speculoos.txt | Cm7 Dm7 Eb7maj7 Dm7 Cm7 Dm7 Eb7maj7 D7#9 | unknown chord
+Coqs en Pâte - verrines de poire au speculoos.txt | Gm7 Fm7 | Bb7 | Eb7maj7 | | unknown chord
+Coqs en Pâte - verrines de poire au speculoos.txt | Eb7maj7 Dm7 Cm7 Dm7 Eb7maj7 Dm7 Cm7 Dm7 | unknown chord
+Daft Punk  - Touch.txt | Bm Bm5- F#m7 | unknown chord
+Daft Punk  - Touch.txt | Bm Bm5-/F F#m7 | unknown chord
+Dalida - Il venait d'avoir 18 ans .txt | Fm7 Bb Eb7sus_Eb | unknown chord
+Dalida - Il venait d'avoir 18 ans .txt | Bb7 Gm7_Cm7 Fm7 G7 | unknown chord
+Disney - Mulan - Comme un homme.txt | Em D/F# G D/F#_G_Am D | unknown chord
+Disney - Mulan - Comme un homme.txt | C Dsus4_D Em D Em | unknown chord
+Disney - Mulan - Comme un homme.txt | Eb/G_Ab Bbm Eb | unknown chord
+Disney - Mulan - Comme un homme.txt | Db Eb Ebsus2_Fm9 | unknown chord
+Disney - The Lion King - Hakuna Matata.txt | C F/C G/B F/A | after a chord line
+Dua Lipa  - Fever.txt | F#m E | after a chord line
+Eddy Mitchel - Couleur Menthe à l'eau.txt | G | Am G| | unknown chord
+Ederli brothers - All have to do is dream.txt | E C#m A B | after a chord line
+Elton John - Sorry Seems To Be The Hardest Word.txt | F | Bb Adim_D7m9 | | unknown chord
+Elton John - Sorry Seems To Be The Hardest Word.txt | Cm/Eb D | Gm Adim_D7m9 | | unknown chord
+Elton John - Yellow Brick Road.txt | Bb C Bb7m Eb | unknown chord
+Elton John - Yellow Brick Road.txt | Bb7m Eb Ab Db Bbm C7 | unknown chord
+Emilie Jolie - l'autruche.txt | E7 A G#7 Bm E7 E7aug | unknown chord
+Emilie Jolie - l'autruche.txt | Bm E7 E7aug | unknown chord
+Emilie Jolie - l'autruche.txt | A G#7 Bm E7 E7aug A | unknown chord
+Enrico Macias - Le Mendiant de l'amour.txt | E- A- B7- E- | unknown chord
+Enrico Macias - Le Mendiant de l'amour.txt | E- A- F#7_B7- E- | unknown chord
+Enrico Macias - Le Mendiant de l'amour.txt | A- E- F#7_B7_E- | unknown chord
+Enrico Macias - Le Mendiant de l'amour.txt | Bb-7 F- G7_C7-F- | unknown chord
+Eric Clapton - Layla.txt | C Dm Dm_Bb | unknown chord
+Eric Clapton - Layla.txt | C Dm Dm_Bb_C_Dm | unknown chord
+Florent Marchet - Courchevel.txt | Cm F Eb. | unknown chord
+Georges Brassens - La cane de Jeanne.txt | G#7 C#m Do#7 G#7 C#m F#m Bm E7 | unknown chord
+Georges Brassens - La non-demande en mariage.txt | A7 Bm | after a chord line
+Georges Brassens - les copains d'abord.txt | Am D G7 C_G7_C | unknown chord
+Guns and Roses - Sweet child of mine.txt | Em G A (Fill) Em | unknown chord
+Hymne star academy - ne partez pas sans moi.txt | Bb/D_Gm7-5/Db F/C Bb/C C | unknown chord
+Hymne star academy - ne partez pas sans moi.txt | D/F# Gm D7/F#_F#m7-5_D/F# | unknown chord
+Jackson 5 - Give love on Christmas Day.txt | E7 Am Am+M7 Am7/G | unknown chord
+Jackson 5 - I want you back.txt | G# D# C# G# | after a chord line
+Jacques Higelin - Tombé Du Ciel .txt | Bb Gm C_A7/C# | unknown chord
+Jamiroquai - Virtual Insanity.txt | Ebm7 Cm7b5 Bmaj7 Cm7b5 | after a chord line
+Jane Birkin - Baby alone in babylone.txt | Fm F7/A | Bbm Eb7| Eb7 | unknown chord
+Jazz standard - after you've gone.txt | Am E7 | Am Cm | Gmaj7 F#m7 B7| Em C | | unknown chord
+Jazz standard - after you've gone.txt | Gmj7 Bm E7 | unknown chord
+Jazz standard - after you've gone.txt | Gmaj7 Fism B7 Em Cmaj7 | unknown chord
+Jean Yanne - si tu t'en irais.txt | Gm C7 F B♭ Gm A7 Dm | unknown chord
+Jean Yanne - si tu t'en irais.txt | Dm Gm C7 F B♭ Gm A7 Dm | unknown chord
+Jean Yanne - si tu t'en irais.txt | Gm C7 F B♭ Gm A7 Dm A7 Dm | unknown chord
+Jean-Jacques Goldman - Quand la musique est bonne.txt | Dm Eb D7sus_D7 | unknown chord
+Jennifer Lopez - Let's Get Loud.txt | | Cm Fm | G7 Fm | Cm Fm | G7 | after a chord line
+Jimmy Cliff - Many rivers to cross.txt | C G G/F#m Em | unknown chord
+John Lennon - Woman.txt | Eb Cm Fm Bbsus4_Bb | unknown chord
+John Lennon - Woman.txt | Ab Fm7 Gm Bbsus4_Bb | unknown chord
+John Lennon - Woman.txt | E C#m Fhm Bsus4 B | unknown chord
+Johnny Hallyday - j'la croise tous les matins.txt | Gm B♭aug D Gm | unknown chord
+Johnny Hallyday - j'la croise tous les matins.txt | Gm B♭aug D Gm F | unknown chord
+Johnny Hallyday - j'la croise tous les matins.txt | E♭ Cm | D D7/C | B♭aug D/A | | unknown chord
+Julie Zenatti - Si j'men sors..txt | F#sus4/E | B F#sus2/D#* | unknown chord
+Kansas - Dust in the wind.txt | A5(9) A4 Am A4 | unknown chord
+Kansas - Dust in the wind.txt | Am A5(9) A4 Am | unknown chord
+Kansas - Dust in the wind.txt | D9/F# G Am9 G6/A F7M(11+)/A | unknown chord
+Kate Bush - Running up the hill.txt | Ab Eb Fm7 Ab Eb Fm7 | after a chord line
+Kate Bush - Running up the hill.txt | Cm Csus4 Cm Csus4 | after a chord line
+La La Land - City Of Stars.txt | Bb C7 | Dm_Dm/E_Dm/F_Dm/E | % | | unknown chord
+Laurent Voulzy - Le rêve du pêcheur.txt | Cmaj7/E D7/F# G Cmaj7/E D7/F# G | after a chord line
+Laurent Voulzy - le Coeur Grenadine.txt | G Bm7 CMaj7 Am7 D7 | after a chord line
+Le livre de la Jungle - il en faut peu pour être heureux.txt | Dm7 Dm7-D7-G-G7 C A7 | unknown chord
+Le livre de la Jungle - il en faut peu pour être heureux.txt | D7-D7-G-G7 C A7 | unknown chord
+Les Innocents - un monde parfait.txt | Bm7 D E Fmadd#11 A | unknown chord
+Les Innocents - un monde parfait.txt | Bm7 D E Fmadd#11 | unknown chord
+Les innocents - Love qui peut.txt | C Dm Dmadd11(no5) | unknown chord
+Lionel Richie - Hello.txt | Am Am7 | Fmaj7 Am7_Fmaj7 | | unknown chord
+Lionel Richie - Hello.txt | Bb C7(aug) E Am A2 | Am A2 | | unknown chord
+Lionel Richie - Hello.txt | Bb C7(aug) E | Am Am7/G | Fmaj7 Am7/G_Fmaj7 | | unknown chord
+Lionel Richie - Hello.txt | Bb C7(aug) E Am A2 Am A2 | unknown chord
+Lionel Richie - Hello.txt | Bb C7(aug) E | Am Am7/G | Fmaj7 Am7/G_Fmaj7 | A | | unknown chord
+Lionel richie - All night long.txt | Ab Gb Ab Gb | after a chord line
+Luiz Bonfa - Manha de Carnaval.txt | Am | B°7 E7b9 | Am | B% | | unknown chord
+Léo Ferré - Avec le temps.txt | Am7 Am-6 G7 | unknown chord
+Mercedes Sosa - Alfonsina y el mar.txt | Dbmaj7 C7 Fm | after a chord line
+Michel Berger - Diego .txt | B7aug G7 Cm | unknown chord
+Michel Delpech - Pour un Flirt.txt | C Am Dm_G C | unknown chord
+Michel Delpech - Pour un Flirt.txt | C Gsus4_G C | unknown chord
+Michel Fugain - Tout va changer.txt | Fmaj7 B7 Em, Em7 | unknown chord
+Michel Fugain - Tout va changer.txt | Fmaj7 B7 E, E7 | unknown chord
+Michel Fugain - Tout va changer.txt | Fmaj7 Cmaj7, Dm7 | unknown chord
+Michel Fugain - Tout va changer.txt | Fmaj7 Cmaj7, Dm | unknown chord
+Michel Jonasz - Super Nana.txt | D9(aug) G | C C7 | F Fm | | unknown chord
+Michel Jonasz - les vacances au bor de la mer.txt | Em7 A7/4 D | unknown chord
+Michel Jonasz - les vacances au bor de la mer.txt | Fm Fm7 Bb7/4 | unknown chord
+Michel Jonasz - les vacances au bor de la mer.txt | Dbmaj7 C7/4 C | unknown chord
+Michel Jonasz - les vacances au bor de la mer.txt | Dbmaj7 C4 C Fm Fm7 Bb7/4 Bb7 | unknown chord
+Michel Legrand  - La Valse Des Lilas.txt | A C Bm7 E | E7/D | after a chord line
+Michel Ponareff - La poupée qui fait non.txt | E A D_A_E | unknown chord
+Michel Ponareff - La poupée qui fait non.txt | A E D_A_E | unknown chord
+Michel Sardou - Les lacs du Connemara.txt | A2(4) A A6 Abm7 Em Gb7 | unknown chord
+Michel Sardou - Les lacs du Connemara2.txt | D#m D#m A#7/D D#m D#m A#7/F D#m D#m G# G# | after a chord line
+Michel Sardou - Les lacs du Connemara2.txt | F#m F#m C#7/F F#m F#m C#7/G# F#m F#m B B | after a chord line
+Michel Sardou - Les lacs du Connemara2.txt | Am Am E7/G# Am Am E7/B Am Am D D | after a chord line
+Michel Sardou - Les lacs du Connemara2.txt | Cm Cm G7/B Cm Cm G7/D Cm Cm F F | after a chord line
+Mika - Grace Kelly.txt | D7 Em* G* C G/B Am7 G F | unknown chord
+Mylène Farmer & Jean-Louis Murat - Regrets.txt | D# G#m A#5aug D#m | unknown chord
+Mylène Farmer - Ainsi soit je.txt | C Dm9 E7sus4_E7 | unknown chord
+Nilda Fernandez - Mes Yeux dans ton regard.txt | Am E7 G#m F# B D#l7...... | unknown chord
+Nina Simone - Love me or Leave me.txt | Fmaj7 G6 C C7_C6_Caug_C | unknown chord
+Nirvana - Rape me.txt | A5 C5 E5_G5 | unknown chord
+Nirvana - Smells Like Teen Spirit.txt | E5 A5 G5_C5 | unknown chord
+Nirvana - Smells Like Teen Spirit.txt | E5 A5 G5_C | unknown chord
+Nèg' Marrons - Le Bilan.txt | E/G#m | G# G# | unknown chord
+Patrick Hernandez - Born to be Alive.txt | Bm_C Bm D | unknown chord
+Phil Collins - Against all odds.txt | Em-7 | Asus4 | A7 | | unknown chord
+Phil Collins - Against all odds.txt | Em-7 G | Asus4 | A7 | | unknown chord
+Pink Floyd - Time.txt | G7 F A5-/Eb Bm | unknown chord
+Procol Harum-  Whiter Shade Of Pale.txt | C F C G6add11 G6 | unknown chord
+Queen - Somebody to Love.txt | Ab Eb/G Fm Bb Eb | after a chord line
+Queen - Somebody to Love.txt | Ab Bb Eb Eb Bb/D Eb Db | after a chord line
+Queen - jealousy.txt | Fm* Bb7sus2 Bb7 Bb7sus4 Bb | unknown chord
+REM - losing my religion.txt | F Dm G Am_G | unknown chord
+REM - losing my religion.txt | F Dm_G Am | unknown chord
+REM - losing my religion.txt | F Dm_G Am G | unknown chord
+Radiohead - Fake Plastic Trees.txt | E6 | Bm7add11 | A | A E6 | unknown chord
+Red Hot Chili Pepeprs - Californication.txt | F#m D F#m D Bm D A E | after a chord line
+Red Hot Chili Pepeprs - Californication.txt | Am F Am F | after a chord line
+Renaud - En cloque.txt | A7 D F#/D7 A D | unknown chord
+Renaud - Les aventures de Gérard Lambert.txt | Gb Gb G#m G#sm | unknown chord
+Richard Sanderson - Dreams are my reality (la Boum).txt | Dm/F E D/F#_E/G# | unknown chord
+Richard Sanderson - Dreams are my reality (la Boum).txt | Bm Em Aadd9_D7 | unknown chord
+Richard Sanderson - Dreams are my reality (la Boum).txt | Am7 D7 C_G | unknown chord
+Richard Sanderson - Dreams are my reality (la Boum).txt | G D/F# F_E7_Adim/D#_D7 | unknown chord
+Richard Sanderson - Dreams are my reality (la Boum).txt | Dm E D/F#_E/G# | unknown chord
+Richard Sanderson - Dreams are my reality (la Boum).txt | Bm7 Em7 Aadd9_D7 | unknown chord
+Richard Sanderson - Dreams are my reality (la Boum).txt | Am7 D7 C_G/B_Am_G | unknown chord
+Rita Mitsouko - Marcia Baila.txt | Am D_Bm7 E7 | unknown chord
+Rita Mitsouko - Marcia Baila.txt | Am D B-7_D | unknown chord
+Rita Mitsouko - Marcia Baila.txt | Am_D Bm7 E7 | unknown chord
+Robbie Williams - Angels.txt | E A_A/G# B | unknown chord
+Robert Charlebois - J''t'aime comme un fou.txt | Bb Eb F Bb, Bb/A Gm | unknown chord
+Seal - Kiss from a rose.txt | Eb F Eb F | after a chord line
+Shakira - Underneath Your Clothes .txt | Bbm Ebsus4_Eb | Ab | Db | | unknown chord
+Silver & Cohn - Yes We Have No Bananas.txt | Bb Eb Bb Bb_Bb_A7_Ab7 | unknown chord
+Simon and Garfunkel - Bridge over troubled water.txt | Eb7 Eb9 | Ab Adim | Eb/Bb C7sus4 C7 | Ab Bdim7 | Eb-> | unknown chord
+Stelios Kazantzidis - Ouiski tzin froumel banana v2.txt | Gm F_Eb_D Cm | unknown chord
+Stelios Kazantzidis - Ouiski tzin froumel banana.txt | Gm F_Eb_D Cm | unknown chord
+Stevie Wonder - Superstition.txt | B7 Bb7-5 A7sus4_B7+5 | unknown chord
+Sting - Fragile.txt | | Bm/E | A5/E | E5 | after a chord line
+Sting - Moon Over Bourbon Street.txt | Bb Ab C7 C7 C7 | after a chord line
+Sting - Probably me.txt | C C/9 B7 | unknown chord
+Sting - Russians.txt | Cm Cm7/Bb_Ab Bb | unknown chord
+Sting - Russians.txt | G/B Cm Gsus4_G | unknown chord
+Sting - Shape of my Heart.txt | Cmaj7 Esus2sus4 Em | unknown chord
+Sting - Shape of my Heart.txt | Cmaj7 Esus2sus4 Em Em7 | unknown chord
+Sting - Shape of my Heart.txt | G D F#7 G C#/Em Bm7 A/Bm7 G F#7 G | unknown chord
+Sting - Shape of my Heart.txt | Cmaj7 Gsus2 G5 B& | unknown chord
+Stromae - Papaoutai.txt | Gb Ebm_Ab Bbm | unknown chord
+The Beatles - All my Loving.txt | A B E* | unknown chord
+The Beatles - Because.txt | D Ddim | after a chord line
+The Beatles - Because.txt | A A/E_C#m C#m/G# A7 A13 | unknown chord
+The Beatles - Here come the sun .txt | F#madd11 Esus4 D6 Esus4 E7 | unknown chord
+The Beatles - I will.txt | Bb Am7 Dm ( Dsus2_Dm ) | unknown chord
+The Beatles - Let it be.txt | C G F_C | unknown chord
+The Beatles - the Long and Winding Road.txt | Eb/Bb Ab Eb/G Fm7= Bb7 | unknown chord
+The Doors - Break on Through.txt | Em D Em D Em~ | unknown chord
+The Hunchback Of Notre Dame - Out There.txt | C Fm/C C C7 F/C | after a chord line
+The Hunchback Of Notre Dame - Out There.txt | C Fm/C C C7 | after a chord line
+The Hunchback of Notre Dame - The Bells Of Notre Dame.txt | | D5 | D5 | D5 | D5 | after a chord line
+The Hunchback of Notre Dame - The Bells Of Notre Dame.txt | | Dm | Dm/A | Dm/B | Dm/C# | after a chord line
+The Hunchback of Notre Dame - The Bells Of Notre Dame.txt | Eb5 Eb5 | after a chord line
+The Hunchback of Notre Dame - The Bells Of Notre Dame.txt | Dm Dm Dm Dm | after a chord line
+The Hunchback of Notre Dame - The Bells Of Notre Dame.txt | Dm/A Dm/B Dm/C# | after a chord line
+The Hunchback of Notre Dame - The Bells Of Notre Dame.txt | Dm Bb Dm Bb | after a chord line
+The Hunchback of Notre Dame - The Bells Of Notre Dame.txt | Dm Dm Dm | after a chord line
+The Police-Roxanne.txt | Gm D-/F Ebmaj7 D-7 D-_G-_NC | unknown chord
+The Rolling Stones - Satisfaction.txt | A A E E E\A\D A A E E E\A\D | unknown chord
+The Rolling Stones - Satisfaction.txt | A A E E E\A\D A A E | unknown chord
+The Rolling Stones - Satisfaction.txt | A A E E E\A\D | unknown chord
+The Wizard Of Oz - Somewhere Over The Rainbow.txt | G C#m7-5 Cm Bm G9 C6 Bm7 E7+5-9 | unknown chord
+The Wizard Of Oz - Somewhere Over The Rainbow.txt | C6 Cm G E7+5-9 A9 C/D D7-9 G D9 | unknown chord
+Thomas Fersen - Monsieur.txt | Cm Bb Eb Bb Eb G Cm | after a chord line
+Tryo - Désolé Pour Hier Soir.txt | (Eb)(Bb) (Cm) (Eb) (Bb) | unknown chord
+Téléphone - New York avec toi.txt | A F#- E_A | unknown chord
+Weezer - Playing my piano.txt | Db Ab Eb Fm Cm/Em | unknown chord
+William Sheller - Vienne.txt | Db9/F Db/F Cm9b/Eb Cm/Eb Bbm9/Db Bbm/Db Ab/C | unknown chord
+Zouk Machine - Maldon.txt | C D Bb_C | unknown chord
+eagles - hotel-california.txt | Am E7 G D F C Dm E7 | after a chord line
+earth, wind & Fire - Fantasy.txt | Am Bbo7 B | unknown chord
+earth, wind & Fire - Fantasy.txt | Bm7 C Am Bbo7 B7sus4 B7 | unknown chord
+earth, wind & Fire - Fantasy.txt | Am Bbo7 B7 Bsus4/F# B/E D7 | unknown chord
+earth, wind & Fire - Fantasy.txt | Cm Dbo7 D7sus4 G/C Bb | unknown chord
+earth, wind & Fire - Fantasy.txt | Dm7 Eb Cm Dbo7 D7sus4 D7 | unknown chord
+earth, wind & Fire - Fantasy.txt | Cm Dbo7 | D7sus4 G/C | Bb Eb D7 | unknown chord
+les Frères Jacques - l'entrecôte.txt | Dm D7 G7 G7aug | unknown chord
+tartare De Saumon Au Concombre.txt | Eb Fsus4 Gsus47 G7 | unknown chord
+the Jayhawks - Strumbling through the dark.txt | D | D | D | D(2/4)| | unknown chord
+the Jayhawks - Strumbling through the dark.txt | G | D | D(2/4)| | unknown chord
+the Jayhawks - Strumbling through the dark.txt | G | D | D | D(2/4)| | unknown chord
+Édith Piaf - Mon Dieu.txt | A F#m7n5 B7 | unknown chord
