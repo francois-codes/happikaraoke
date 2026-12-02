@@ -1,3 +1,18 @@
+# CI guard `le_champion.webp` & symlinks multi-CLI — implémenté
+
+Objectif : empêcher toute modification de l'affichage de l'easter egg `le_champion.webp` dans `FlexModal` via un check CI requis sur toutes les PR, et ajouter les symlinks de parité multi-CLI (`GEMINI.md`, `AGENTS.md`, `.agents/skills`).
+
+- [x] Garde-fou statique et intégrité binaire (`scripts/check-le-champion.mjs`) : SHA-256 + taille exacte de `src/client/assets/le_champion.webp`, import & `<img src={image} alt="#flex" />` exact dans `FlexModal.tsx`, `modalSize="w-[60vw]"`, montage `<FlexModal />` dans `SettingsPanel.tsx` / `Menu.tsx`, scan anti-masquage CSS/Tailwind.
+- [x] Garde-fou runtime Electron (`tests/electron/le-champion.cjs` + `scripts/run-le-champion-check.mjs`, script `npm run test:champion`) : lance l'app Electron isolée (port 18082), ouvre la modale depuis Settings, vérifie le SHA-256 des octets servis au navigateur, les dimensions naturelles (1200×800), la taille rendue (`>100px` et `>=45%` du viewport) + ratio d'aspect, les styles calculés de l'`<img>` et de tous ses ancêtres, l'absence d'occlusion sur 5 points (`elementFromPoint`), et la richesse des pixels capturés (`capturePage`).
+- [x] Job CI dédié `le-champion-guard` dans `.github/workflows/ci.yml` (en parallèle de `test`, à rendre requis dans la branch protection de `main`).
+- [x] Symlinks agent : `GEMINI.md -> CLAUDE.md`, `AGENTS.md -> CLAUDE.md`, `.agents/skills -> ../.claude/skills`.
+
+## What I tested
+
+- `npm run typecheck` OK (client + server).
+- `npm test` OK (`test:invariants` + `test:regression`).
+- `npm run test:champion` OK en local : garde-fou statique PASS + runtime Electron PASS (image rendue 442×295px, 150 buckets couleur, SHA-256 vérifié).
+
 # Lives ↔ Data Karaoké — implémenté
 
 Objectif (demande de Louis) : la fenêtre Lives parle de publication sur Data Karaoké (plus de « stats officielles »), montre si chaque live est en ligne, et ouvre sa page sur le site.
