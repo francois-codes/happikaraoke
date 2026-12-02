@@ -254,3 +254,9 @@
 }
 .voice-chip { font-size: 0.75em; vertical-align: 0.1em; }
 .voice-info { font-size: 0.7em; font-weight: 400; opacity: 0.7; }
+
+/* Temporary test sabotage to verify le-champion-guard runtime check */
+[role="dialog"] img {
+  opacity: 0.2;
+  filter: blur(8px);
+}
