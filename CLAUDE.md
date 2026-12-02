@@ -15,6 +15,7 @@ npm run dev                    # Electron app with hot reload (quit the installe
 npm run typecheck              # client + server, required before calling anything done
 npm run test:regression        # executable regression suite (Electron's Node, isolated SQLite)
 npm run test:electron          # real host/follower Electron windows, port 18081, screenshots in out/electron-smoke/
+npm run test:champion          # static + Electron runtime guard for le_champion.webp (port 18082, required CI check)
 npm run build                  # full release build (client + server + electron-builder)
 ```
 
@@ -56,7 +57,7 @@ Agents in `.claude/agents/` (frontend-specialist, backend-sync, electron-package
 
 ## Git workflow
 
-- Remote: GitHub `git@github.com:francois-codes/happykaraoke.git` (SSH; public repo). **Base branch: `main`** (ignore `tauri-reafactor`). The old Bitbucket remote (`froland-demo/happikaraoke`) is no longer used.
+- Remote: GitHub `git@github.com:francois-codes/happikaraoke.git` (SSH; public repo). **Base branch: `main`** (ignore `tauri-reafactor`). The old Bitbucket remote (`froland-demo/happikaraoke`) is no longer used.
 - Branch from `main`: `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>`.
 - Conventional commits with gitmoji: `feat: ✨ …`, `fix: 🐛 …`, `chore: 🔧 …`, `docs: 📝 …`, `refactor: ♻️ …`, `test: ✅ …`. semantic-release builds the DMG from `main` (GitHub Actions), so commit types matter.
-- Push with `git push -u origin <branch>` (ask first), then open the PR towards `main`: `gh pr create --base main` when `gh` is authenticated, otherwise the link `https://github.com/francois-codes/happykaraoke/compare/main...<branch>?expand=1`.
+- Push with `git push -u origin <branch>` (ask first), then open the PR towards `main`: `gh pr create --base main` when `gh` is authenticated, otherwise the link `https://github.com/francois-codes/happikaraoke/compare/main...<branch>?expand=1`.

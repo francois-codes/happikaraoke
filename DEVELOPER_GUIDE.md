@@ -16,8 +16,8 @@
 
 ```bash
 # Clone the repository
-git clone git@github.com:francois-codes/happi-karaoke-2.git
-cd happi-karaoke-2
+git clone git@github.com:francois-codes/happikaraoke.git
+cd happikaraoke
 
 # Install dependencies
 npm install
@@ -835,7 +835,7 @@ docs(api): update endpoint documentation
 
 ### Community
 
-- GitHub Issues: [Report bugs or request features](https://github.com/francois-codes/happi-karaoke-2/issues)
+- GitHub Issues: [Report bugs or request features](https://github.com/francois-codes/happikaraoke/issues)
 - GitHub Discussions: Ask questions and share ideas
 
 ---
