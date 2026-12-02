@@ -321,4 +321,4 @@ npm run install:deps:web       # Rebuild SQLite for dev/migrations
 ---
 
 **Maintained by:** Francois Roland (francois.roland@gmail.com)
-**Repo:** git@github.com:francois-codes/happi-karaoke-2.git
+**Repo:** git@github.com:francois-codes/happikaraoke.git
