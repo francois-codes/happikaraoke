@@ -95,10 +95,20 @@ test('parentheses: the other voice, a named reply, an echo in a duo passage, or 
   assert.deepEqual(show(lineD, segmentLyricLine(lineD, v, { current: 'v1' })), ['text:v1:  ', 'indication:-:(Piano)'])
 })
 
-test('songs without voices are left exactly as they are', () => {
+test('songs without voices: only backing vocals in parentheses are painted', () => {
   const v = detectVoices(['[Couplet 1]', 'Il m\'a dit : viens'])
+  const plain = (line: string): VoiceSegment[] => [{ start: 0, end: line.length, kind: 'text', voice: null }]
   const line = 'Il m\'a dit : viens (ouh ouh)'
-  assert.deepEqual(segmentLyricLine(line, v, { current: null }), [{ start: 0, end: line.length, kind: 'text', voice: null }])
+  // No `Name :` tag outside duets, the parentheses answer as an echo.
+  assert.deepEqual(show(line, segmentLyricLine(line, v, { current: null })), ['text:-:Il m\'a dit : viens ', 'reply:echo:(ouh ouh)'])
+  const mixed = '(Dans ton histoire) J\'aurais pu fermer,'
+  assert.deepEqual(show(mixed, segmentLyricLine(mixed, v, { current: null })), ['reply:echo:(Dans ton histoire)', 'text:-: J\'aurais pu fermer,'])
+  // A line sung entirely in parentheses (a « Refrain (chœurs) ») stays plain.
+  for (const full of ['(Dans ton histoire... Garde en mémoire...)', '  (Ouh) (ouh ouh)  ', '(Notre au revoir...']) {
+    assert.deepEqual(segmentLyricLine(full, v, { current: null }), plain(full))
+  }
+  assert.deepEqual(segmentLyricLine('Tous : la la', v, { current: null }), plain('Tous : la la'))
+  assert.deepEqual(show('(Solo)', segmentLyricLine('(Solo)', v, { current: null })), ['indication:-:(Solo)'])
 })
 
 test('lyrics that merely contain a colon never switch the feature on', () => {
