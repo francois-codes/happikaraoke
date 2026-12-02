@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette comptes invités</title>
+<style>
+  /* Maquette : écrans téléphone côte à côte, look Data Karaoké (bleu nuit + or). Cliquable : cœurs, signets, onglets, retrait. */
+  :root{
+    --page:#e9ecef; --ink:#1d232b; --muted:#66707c;
+    --night:#1f2a44; --night-2:#2a3756; --night-3:#34446a; --line:#3d4f78;
+    --txt:#efece4; --soft:#9fb8d9; --dim:#c9d3e3; --gold:#d9a441; --ok:#8fb8a8; --heart:#e5687a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 -apple-system,system-ui,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:22px;margin:0 0 4px}
+  .intro{color:var(--muted);max-width:760px;margin:0 0 20px}
+  .screens{display:flex;flex-wrap:wrap;gap:28px 22px;justify-content:center}
+  figure{margin:0;width:300px;display:flex;flex-direction:column;gap:10px}
+  figcaption{font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink);display:block;font-size:14px}
+  .phone{width:300px;height:600px;border-radius:34px;background:#0c1222;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .scr{height:100%;border-radius:26px;background:var(--night);color:var(--txt);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;font-weight:700}
+  .top .who{font-weight:600;font-size:13px;background:var(--night-3);padding:4px 10px;border-radius:999px;color:var(--dim)}
+  .body{flex:1;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .center{justify-content:center;text-align:center}
+  .big{font-size:24px;font-weight:700;line-height:1.2}
+  .p{color:var(--dim);font-size:14px}
+  .small{font-size:12px;color:var(--soft)}
+  input{font:16px -apple-system,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--night-2);color:var(--txt);width:100%}
+  input::placeholder{color:var(--soft)}
+  .btn{all:unset;cursor:pointer;display:block;text-align:center;font-weight:700;padding:13px 16px;border-radius:12px;background:var(--gold);color:var(--night)}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--txt);font-weight:600}
+  .link{all:unset;cursor:pointer;color:var(--gold);font-weight:600;font-size:14px}
+  .code{font:700 44px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--gold);background:var(--night-2);border-radius:16px;padding:18px 0}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--night-3);margin:0 -16px;padding:0 8px}
+  .tabs{justify-content:space-between}
+  .tabs .n{font-weight:500;color:var(--soft)}
+  .tabs button{all:unset;cursor:pointer;padding:9px 4px;font-weight:600;font-size:13px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tabs button.on{color:var(--txt);border-bottom-color:var(--gold)}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--night-3)}
+  .row .t{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+  .row .a{color:var(--dim);font-size:13px}
+  .ic{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-size:18px;color:var(--soft)}
+  .ic.heart.on{color:var(--heart)}
+  .ic.mark.on{color:var(--gold)}
+  .ic:focus-visible,.btn:focus-visible,.link:focus-visible,.tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .tag.wait{background:var(--night-3);color:var(--dim)}
+  .tag.done{background:var(--ok);color:var(--night)}
+  .legend{display:flex;gap:12px;font-size:12px;color:var(--soft)}
+  .toast{position:absolute;left:12px;right:12px;bottom:12px;background:var(--txt);color:var(--night);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
+  .show{background:#000}
+  .show .body{gap:18px;padding-top:8px}
+  .show .item{font-size:24px;font-weight:700;line-height:1.15}
+  .show .item small{display:block;font-size:16px;font-weight:500;color:var(--soft)}
+  .empty{color:var(--soft);font-size:14px;text-align:center;padding:20px 0}
+  .notes{max-width:900px;margin:32px auto 0;color:var(--muted)}
+  .notes b{color:var(--ink)}
+  .notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Comptes invités : prénom + code à 4 chiffres</h1>
+  <p class="intro">Pas de mot de passe, pas d'email. Le téléphone se souvient de la personne ; le code ne sert que pour changer de téléphone.
+  Les listes sont gérées par l'invité lui-même (rien d'automatique). Les icônes, les onglets et les ✕ sont cliquables.</p>
+
+  <div class="screens">
+
+    <!-- 1. Première visite -->
+    <figure>
+      <div class="phone"><div class="scr">
+        <div class="top"><span>Data Karaoké</span></div>
+        <div class="body center">
+          <div class="big">Garde tes chansons préférées</div>
+          <p class="p">Tes favoris et ce que tu veux chanter la prochaine fois, sur ce téléphone et au karaoké.</p>
+          <input placeholder="Ton prénom" value="Nihel" aria-label="Ton prénom">
+          <button class="btn">C'est parti</button>
+          <button class="link">J'ai déjà un code</button>
+          <p class="small">Sans compte, tu peux toujours chercher dans le répertoire.</p>
+        </div>
+      </div></div>
+      <figcaption><b>1. Première fois</b>Un seul champ : le prénom. Le compte est créé tout de suite.</figcaption>
+    </figure>
+
+    <!-- 2. Le code -->
+    <figure>
+      <div class="phone"><div class="scr">
+        <div class="top"><span>Data Karaoké</span><span class="who">Nihel</span></div>
+        <div class="body center">
+          <div class="big">Bienvenue Nihel !</div>
+          <p class="p">Ton code :</p>
+          <div class="code">4827</div>
+          <p class="p">Ce téléphone se souvient de toi. Le code sert seulement si tu changes de téléphone : <b>Nihel + 4827</b>.</p>
+          <button class="btn ghost">Faire une capture d'écran</button>
+          <button class="btn">Continuer</button>
+        </div>
+      </div></div>
+      <figcaption><b>2. Le code, affiché une fois</b>Généré par l'appli. On le retrouve ensuite dans « Moi ».</figcaption>
+    </figure>
+
+    <!-- 3. Répertoire -->
+    <figure>
+      <div class="phone"><div class="scr">
+        <div class="top"><span>Répertoire</span><span class="who">Nihel ▾</span></div>
+        <div class="body" id="rep">
+          <input placeholder="Titre ou artiste…" value="" aria-label="Chercher">
+          <div class="legend"><span>♥ favori</span><span>🔖 à chanter la prochaine fois</span></div>
+          <div class="list"></div>
+        </div>
+        <div class="toast" id="toast" hidden></div>
+      </div></div>
+      <figcaption><b>3. Le répertoire</b>Deux gestes par chanson : ♥ (j'aime) et 🔖 (à chanter la prochaine fois). Rien d'autre à apprendre.</figcaption>
+    </figure>
+
+    <!-- 4. Mes listes -->
+    <figure>
+      <div class="phone"><div class="scr">
+        <div class="top"><span>Mes listes</span><span class="who">Nihel ▾</span></div>
+        <div class="body" id="mine">
+          <div class="tabs" role="tablist">
+            <button class="on" data-tab="next">À chanter <span class="n"></span></button>
+            <button data-tab="fav">Favoris <span class="n"></span></button>
+            <button data-tab="req">Demandes <span class="n"></span></button>
+          </div>
+          <div class="list"></div>
+          <button class="btn" id="showBtn">Montrer</button>
+        </div>
+      </div></div>
+      <figcaption><b>4. Mes listes</b>L'invité retire lui-même un morceau (✕) quand il veut. « Demandes » = morceaux absents qu'il a proposés, avec leur statut.</figcaption>
+    </figure>
+
+    <!-- 5. Montrer -->
+    <figure>
+      <div class="phone"><div class="scr show">
+        <div class="top"><span>Nihel voudrait chanter</span><span class="who">✕</span></div>
+        <div class="body" id="show"></div>
+      </div></div>
+      <figcaption><b>5. Pendant le live</b>Gros texte, à montrer à l'animateur. Ça colle à la façon dont ça se passe vraiment : on demande à l'oral.</figcaption>
+    </figure>
+
+    <!-- 6. Nouveau téléphone -->
+    <figure>
+      <div class="phone"><div class="scr">
+        <div class="top"><span>Data Karaoké</span></div>
+        <div class="body center">
+          <div class="big">Retrouver mes listes</div>
+          <input placeholder="Ton prénom" value="Nihel" aria-label="Ton prénom">
+          <input placeholder="Ton code (4 chiffres)" value="4827" inputmode="numeric" aria-label="Ton code">
+          <button class="btn">Retrouver</button>
+          <p class="small">Code oublié ? Demande à l'animateur de la soirée : il le retrouve dans l'appli.</p>
+        </div>
+      </div></div>
+      <figcaption><b>6. Nouveau téléphone</b>Prénom + code. En cas d'oubli, Louis voit les codes dans les réglages de l'appli.</figcaption>
+    </figure>
+
+  </div>
+
+  <div class="notes">
+    <p><b>Ce qui reste volontairement absent</b></p>
+    <ul>
+      <li>Pas de mot de passe, pas d'email, pas de connexion Google : les listes ne sont pas sensibles.</li>
+      <li>Pas d'historique « ce que j'ai chanté » et rien d'automatique : les listes sont tenues par l'invité.</li>
+      <li>Rien ne change pour Louis pendant le live : les demandes restent orales, le téléphone sert juste d'aide-mémoire.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const SONGS=[
+  {t:'Marche à l\'ombre',a:'Renaud',fav:true,next:true},
+  {t:'Down Under',a:'Men at Work',fav:false,next:true},
+  {t:'L\'envie d\'aimer',a:'Daniel Lévi',fav:true,next:false},
+  {t:'Dernière danse',a:'Kyo',fav:true,next:true},
+  {t:'Hélène',a:'Roch Voisine',fav:false,next:false},
+  {t:'Can\'t Help Falling in Love',a:'Elvis Presley',fav:true,next:false},
+  {t:'Sapés comme jamais',a:'Maître Gims',fav:false,next:false},
+  {t:'Dimanche à Bamako',a:'Amadou & Mariam',fav:false,next:false}
+];
+const REQ=[
+  {t:'N\'envoie jamais',a:'Valérie Lemercier',done:false},
+  {t:'Chacun fait (c\'qui lui plaît)',a:'Chagrin d\'amour',done:true}
+];
+let tab='next';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const name=s=>`<div><div class="t">${esc(s.t)}</div><div class="a">${esc(s.a)}</div></div>`;
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,1600)}
+
+function draw(){
+  document.querySelector('#rep .list').innerHTML=SONGS.map((s,i)=>`<div class="row">${name(s)}
+    <button class="ic heart${s.fav?' on':''}" data-i="${i}" data-k="fav" aria-pressed="${s.fav}" aria-label="Favori">${s.fav?'♥':'♡'}</button>
+    <button class="ic mark${s.next?' on':''}" data-i="${i}" data-k="next" aria-pressed="${s.next}" aria-label="La prochaine fois">🔖</button></div>`).join('');
+
+  const tabs=document.querySelectorAll('#mine .tabs button');
+  const counts={next:SONGS.filter(s=>s.next).length,fav:SONGS.filter(s=>s.fav).length,req:REQ.length};
+  tabs.forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.querySelector('.n').textContent=`(${counts[b.dataset.tab]})`});
+  let html;
+  if(tab==='req'){
+    html=REQ.map(r=>`<div class="row">${name(r)}<span class="tag ${r.done?'done':'wait'}">${r.done?'Dispo !':'Demandée'}</span><span></span></div>`).join('')
+      +`<button class="link" style="margin-top:6px">+ Proposer un morceau qui manque</button>`;
+  }else{
+    const list=SONGS.map((s,i)=>[s,i]).filter(([s])=>s[tab]);
+    html=list.length?list.map(([s,i])=>`<div class="row">${name(s)}<span></span><button class="ic" data-i="${i}" data-k="${tab}" aria-label="Retirer">✕</button></div>`).join('')
+      :`<p class="empty">Rien pour l'instant. Touche ${tab==='fav'?'♡':'🔖'} dans le répertoire.</p>`;
+  }
+  document.querySelector('#mine .list').innerHTML=html;
+  document.getElementById('showBtn').hidden=tab!=='next'||!counts.next;
+
+  const next=SONGS.filter(s=>s.next);
+  document.getElementById('show').innerHTML=next.length?next.map(s=>`<div class="item">${esc(s.t)}<small>${esc(s.a)}</small></div>`).join(''):'<p class="empty">Liste vide.</p>';
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');
+  if(b){const s=SONGS[+b.dataset.i],k=b.dataset.k;s[k]=!s[k];
+    if(b.closest('#rep'))toast(s[k]?(k==='fav'?'Ajouté aux favoris':'Ajouté à « la prochaine fois »'):'Retiré');
+    draw();return}
+  const t=e.target.closest('[data-tab]');
+  if(t){tab=t.dataset.tab;draw()}
+});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette chœurs</title>
+<style>
+  :root {
+    --page: #e9ecef; --panel: #fff; --ink: #1d232b; --muted: #66707c; --line: #d4d9df;
+    --app-bg: #eef3f8; --app-ink: #111; --chip: #c9dcdc;
+    --echo-light: #8a8a8a;   /* --voice-echo actuel (duos) */
+    --echo-strong: #5f6772;  /* gris plus soutenu, contraste ≈ 5:1 */
+    --verse: #1e88e5; --chorus: #e5383b;
+  }
+  .app.dark {
+    --app-bg: #111a2b; --app-ink: #f2f5f9; --chip: #3e5660;
+    --echo-light: #a8a69e; --echo-strong: #b9c0c9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 -apple-system, system-ui, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+         padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar .grp { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .bar .grp > span { color: var(--muted); margin-right: 4px; }
+  .bar button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f6f7f9; cursor: pointer; }
+  .bar button.on { background: #1d232b; color: #fff; border-color: #1d232b; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .card h3 { margin: 0; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  .card h3 em { font-style: normal; color: var(--muted); font-weight: 400; }
+  .app { background: var(--app-bg); color: var(--app-ink); padding: 14px 18px 18px 22px; overflow-x: auto; }
+
+  .song { font-family: monospace; font-size: 17px; }
+  .sec { margin: 14px 0 4px; }
+  .sec:first-child { margin-top: 0; }
+  .sec strong { font: 700 20px -apple-system, sans-serif; padding: 2px 8px; border-radius: 8px;
+                background: color-mix(in srgb, var(--c) 25%, transparent); }
+  .block { border-left: 3px solid var(--c); margin-left: -12px; padding-left: 9px; }
+  pre { margin: 0; font: inherit; white-space: pre; }
+  .chd { font-weight: 700; font-size: .85em; line-height: 1.5; }
+  .chd .c { background: var(--chip); padding: 1px 2px; margin: 0 -2px; border-radius: 2px; }
+  .lyr { line-height: 1.7; }
+  .no-chords .chd { visibility: hidden; height: 0; }   /* comme l'app : les paroles ne bougent pas */
+
+  /* --- Variantes de style des chœurs --- */
+  .v-b .reply { color: var(--echo-light); font-style: italic; }
+  .v-c .reply { color: var(--echo-strong); font-style: italic; }
+  .v-d .reply { color: var(--echo-strong); }
+  .v-e .reply { font-style: italic; }
+  .hide-parens .paren { color: transparent; }          /* parenthèses masquées, colonnes conservées */
+  .keep-full .full .reply { color: inherit; }          /* ligne 100 % chœurs : pas de gris */
+
+  .notes { margin-top: 18px; color: var(--muted); max-width: 820px; }
+  .notes b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp"><span>Thème</span><button data-theme="light" class="on">Clair</button><button data-theme="dark">Sombre</button></div>
+  <div class="grp"><span>Accords</span><button data-chords="on" class="on">Affichés</button><button data-chords="off">Masqués</button></div>
+  <div class="grp"><span>Parenthèses</span><button data-parens="show" class="on">Visibles</button><button data-parens="hide">Masquées</button></div>
+  <div class="grp"><span>Refrain 100 % chœurs</span><button data-full="dim" class="on">Grisé aussi</button><button data-full="keep">Normal</button></div>
+</div>
+
+<div class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="notes">
+    <p><b>A</b> rendu actuel · <b>B</b> style « écho » déjà utilisé dans les duos (gris #8a8a8a + italique) · <b>C</b> recommandé : même idée, gris plus soutenu (contraste ≈ 5:1, lisible de loin et sur téléphone) · <b>D</b> gris seul · <b>E</b> italique seul.</p>
+    <p>Police monospace : l'italique garde la même largeur de caractère, donc les accords restent pile au-dessus des syllabes. « Parenthèses masquées » les rend transparentes (les colonnes ne bougent pas).</p>
+  </div>
+</div>
+
+<script>
+  const SONG = [
+    { title: 'Couplet 6 (chœurs + lead)', c: 'var(--verse)', lines: [
+      ['               | C',                         "(Dans ton histoire) J'aurais pu fermer,"],
+      ['      G/B    | Am',                        '(Garde en mémoire) oublier toutes ces portes'],
+      ['       Am/G | F',                          '(Notre au revoir) Tout quitter sur un simple geste,'],
+      ['     F/E    | Dm                      G',  "(Puisque tu pars) mais tu ne l'as pas fait"],
+    ]},
+    { title: 'Refrain (chœurs)', c: 'var(--chorus)', lines: [
+      ['   G      | C                G/B | Am',    '(Dans ton histoire... Garde en mémoire...)'],
+      ['      Am/G | F            F/E  | Dm     Gsus4', '(Notre au  revoir... Puisque tu pars...)'],
+    ]},
+  ];
+  const VARIANTS = [
+    ['a', 'A · Actuel', ''],
+    ['b', 'B · Gris clair + italique', 'style duo existant'],
+    ['c', 'C · Gris soutenu + italique', 'recommandé'],
+    ['d', 'D · Gris seul', ''],
+    ['e', 'E · Italique seul', ''],
+  ];
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const chords = (s) => esc(s).replace(/[A-G][#b]?[^\s|]*/g, (m) => `<span class="c">${m}</span>`);
+  const lyrics = (s) => esc(s).replace(/\(([^)]*)\)/g,
+    '<span class="reply"><span class="paren">(</span>$1<span class="paren">)</span></span>');
+  const isFull = (s) => /^\(.*\)$/.test(s.trim());
+
+  const songHtml = SONG.map((sec) => `
+    <div class="sec" style="--c:${sec.c}"><strong>${sec.title}</strong></div>
+    <div class="block" style="--c:${sec.c}">
+      ${sec.lines.map(([c, l]) => `<div class="${isFull(l) ? 'full' : ''}"><pre class="chd">${chords(c)}</pre><pre class="lyr">${lyrics(l)}</pre></div>`).join('')}
+    </div>`).join('');
+
+  document.getElementById('grid').innerHTML = VARIANTS.map(([k, t, n]) => `
+    <div class="card"><h3>${t}<em>${n}</em></h3><div class="app v-${k}"><div class="song">${songHtml}</div></div></div>`).join('');
+
+  const set = (attr, fn) => document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.app').forEach((a) => fn(a, b.dataset[attr]));
+  }));
+  set('theme', (a, v) => a.classList.toggle('dark', v === 'dark'));
+  set('chords', (a, v) => a.classList.toggle('no-chords', v === 'off'));
+  set('parens', (a, v) => a.classList.toggle('hide-parens', v === 'hide'));
+  set('full', (a, v) => a.classList.toggle('keep-full', v === 'keep'));
+</script>
+</body>
+</html>
