@@ -38,9 +38,9 @@ writeFileSync(join(fixture, 'songs/images/notes.txt'), 'not an image')
 const stanza = (n) => Array.from({ length: 3 }, (_, j) => `C       G       Am\nColour line ${j + 1} of block ${n}`).join('\n')
 writeFileSync(join(fixture, 'songs/Colour Song.txt'), `Colour Song\nTest Artist\nC\ntest\n\n` + [
   `# Intro\n| C | G | Am | F |`,
-  `# Couplet 1\n${stanza(1)}\n\n${stanza(2)}`,
+  `# Couplet 1\n${stanza(1)}\nC                  G\n(Backing vocals) lead line answers\n\n${stanza(2)}`,
   `# Pre-Chorus\n${stanza(3)}`,
-  `[Refrain]\n${stanza(4)}`,
+  `[Refrain]\n${stanza(4)}\nC       G\n(Everybody sings this whole line)`,
   `# Mystery part\n${stanza(5)}`,
   `# Pont\n${stanza(6)}`,
   `# Solo\n| C | G | Am | F |`,
@@ -416,11 +416,16 @@ async function run() {
     assert.ok(verse.height > prechorus.height * 1.5, 'an untitled stanza continues the current section bar')
     assert.notEqual(await evaluate(win, `getComputedStyle(document.querySelector('.song-section[data-section-kind="chorus"] strong')).backgroundColor`),
       'rgba(0, 0, 0, 0)', 'section title is tinted in chords mode')
+    const replies = await evaluate(win, `[...document.querySelectorAll('#song-lines .voice-reply')].map(el => [el.textContent, getComputedStyle(el).fontStyle])`)
+    assert.deepEqual(replies, [['(Backing vocals)', 'italic']], 'backing vocals in grey italic; a line all in parentheses stays plain')
+    const replyEdge = () => evaluate(win, `Math.round(document.querySelector('#song-lines .voice-reply').getBoundingClientRect().right * 10)`)
+    const replyRight = await replyEdge()
     const before = await rowLayout(win)
     await evaluate(win, `(() => { const style = document.createElement('style'); style.id = 'no-colours';
-      style.textContent = '.section-color-bar{display:none!important} .song-section strong{background:none!important;box-shadow:none!important}';
+      style.textContent = '.section-color-bar{display:none!important} .song-section strong{background:none!important;box-shadow:none!important} .voice-reply{font-style:normal!important;color:inherit!important}';
       document.head.append(style) })()`)
     assert.deepEqual(await rowLayout(win), before, 'section colours do not move any line')
+    assert.equal(await replyEdge(), replyRight, 'italic backing vocals keep every character in its column')
     await evaluate(win, `document.getElementById('no-colours').remove()`)
   }
   writeFileSync(join(root, 'out/electron-smoke/section-colours-admin.png'), (await admin.webContents.capturePage()).toPNG())
