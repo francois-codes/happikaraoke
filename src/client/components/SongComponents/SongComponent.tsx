@@ -87,13 +87,15 @@ function injectChordsIntoLyrics(chordString: string, lyricsString: string) {
 
 type ParsedLine = SongLineData
 
-/** Paints who sings what in duets (see src/shared/lib/song/voices.ts); other songs are returned unchanged. */
+/**
+ * Paints who sings what in duets (see src/shared/lib/song/voices.ts); in other songs, only backing vocals in
+ * parentheses are painted (grey italic), section headers are left unchanged.
+ */
 function annotateVoices(lines: ParsedLine[], rawLines: string[], tags: string[]): ParsedLine[] {
   const voices = detectVoices(rawLines, tags)
-  if (!voices.enabled) return lines
   const state: VoiceState = { current: null }
   return lines.map((line) => {
-    if (line.type === LineType.Section && typeof line.content === 'string') {
+    if (voices.enabled && line.type === LineType.Section && typeof line.content === 'string') {
       const sectionVoice = enterSection(line.content, voices, state)
       return sectionVoice ? { ...line, sectionVoice } : line
     }
