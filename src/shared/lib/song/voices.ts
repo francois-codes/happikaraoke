@@ -143,8 +143,7 @@ function escapeRegExp(text: string): string {
  * inside a paragraph (reset it to the section singer at each header).
  *
  * Songs without voices: only the parentheses are painted (backing vocals as `echo`, indications), no `Name :` tags,
- * and a line sung entirely in parentheses stays plain (« (Dans ton histoire... Garde en mémoire...) » in a
- * « Refrain (chœurs) » is what everybody sings, the header already says it).
+ * even when the whole line is in parentheses (a « Refrain (chœurs) » stays grey italic).
  */
 export function segmentLyricLine(text: string, voices: SongVoices, state: VoiceState): VoiceSegment[] {
   const plain: VoiceSegment[] = [{ start: 0, end: text.length, kind: 'text', voice: null }]
@@ -200,10 +199,5 @@ export function segmentLyricLine(text: string, voices: SongVoices, state: VoiceS
     i++
   }
   flush(text.length)
-  if (echoesOnly) {
-    const sungOutside = segments.some((s) => s.kind === 'text' && text.slice(s.start, s.end).trim() !== '')
-    const hasReply = segments.some((s) => s.kind === 'reply')
-    if (hasReply && !sungOutside) return plain
-  }
   return segments
 }

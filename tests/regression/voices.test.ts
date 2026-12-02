@@ -103,10 +103,13 @@ test('songs without voices: only backing vocals in parentheses are painted', () 
   assert.deepEqual(show(line, segmentLyricLine(line, v, { current: null })), ['text:-:Il m\'a dit : viens ', 'reply:echo:(ouh ouh)'])
   const mixed = '(Dans ton histoire) J\'aurais pu fermer,'
   assert.deepEqual(show(mixed, segmentLyricLine(mixed, v, { current: null })), ['reply:echo:(Dans ton histoire)', 'text:-: J\'aurais pu fermer,'])
-  // A line sung entirely in parentheses (a « Refrain (chœurs) ») stays plain.
-  for (const full of ['(Dans ton histoire... Garde en mémoire...)', '  (Ouh) (ouh ouh)  ', '(Notre au revoir...']) {
-    assert.deepEqual(segmentLyricLine(full, v, { current: null }), plain(full))
-  }
+  // A line sung entirely in parentheses (a « Refrain (chœurs) ») is backing vocals too.
+  const full = '(Dans ton histoire... Garde en mémoire...)'
+  assert.deepEqual(show(full, segmentLyricLine(full, v, { current: null })), ['reply:echo:(Dans ton histoire... Garde en mémoire...)'])
+  const several = '  (Ouh) (ouh ouh)  '
+  assert.deepEqual(show(several, segmentLyricLine(several, v, { current: null })), ['text:-:  ', 'reply:echo:(Ouh)', 'text:-: ', 'reply:echo:(ouh ouh)', 'text:-:  '])
+  const unclosed = '(Notre au revoir...'
+  assert.deepEqual(show(unclosed, segmentLyricLine(unclosed, v, { current: null })), ['reply:echo:(Notre au revoir...'])
   assert.deepEqual(segmentLyricLine('Tous : la la', v, { current: null }), plain('Tous : la la'))
   assert.deepEqual(show('(Solo)', segmentLyricLine('(Solo)', v, { current: null })), ['indication:-:(Solo)'])
 })
