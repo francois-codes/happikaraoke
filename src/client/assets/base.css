@@ -204,7 +204,7 @@
 }
 
 /*
- * Voices in duets (src/shared/lib/song/voices.ts). Colours, backgrounds and box-shadows only:
+ * Voices in duets (src/shared/lib/song/voices.ts); in other songs, backing vocals in parentheses (.voice-echo). Colours, backgrounds and box-shadows only:
  * a "Name :" tag keeps its own characters, so no line or chord ever moves.
  * Lyrics-only (singers): every sung part takes its voice colour.
  * Chords on (musicians): lyrics stay neutral; only name tags and answers in parentheses are coloured.
@@ -218,7 +218,7 @@
   --voice-v6: #6fa31e;
   --voice-duo: hsl(var(--foreground));
   --voice-unknown: #d4a106;
-  --voice-echo: #8a8a8a;
+  --voice-echo: #5f6772; /* backing vocals: contrast ≈ 5:1 on the light background, readable from afar */
 }
 .dark {
   --voice-v1: #4fd1b5;
@@ -228,7 +228,7 @@
   --voice-v5: #c9a3ff;
   --voice-v6: #b8e986;
   --voice-unknown: #f2c94c;
-  --voice-echo: #a8a69e;
+  --voice-echo: #b9c0c9;
 }
 .voice-v1 { --voice: var(--voice-v1); }
 .voice-v2 { --voice: var(--voice-v2); }
