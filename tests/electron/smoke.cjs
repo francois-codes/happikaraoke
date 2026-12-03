@@ -417,7 +417,10 @@ async function run() {
     assert.notEqual(await evaluate(win, `getComputedStyle(document.querySelector('.song-section[data-section-kind="chorus"] strong')).backgroundColor`),
       'rgba(0, 0, 0, 0)', 'section title is tinted in chords mode')
     const replies = await evaluate(win, `[...document.querySelectorAll('#song-lines .voice-reply')].map(el => [el.textContent, getComputedStyle(el).fontStyle])`)
-    assert.deepEqual(replies, [['(Backing vocals)', 'italic']], 'backing vocals in grey italic; a line all in parentheses stays plain')
+    // A chord inside a reply splits it into several spans: compare the text, every span italic.
+    assert.equal(replies.map(([text]) => text).join(''), '(Backing vocals)(Everybody sings this whole line)',
+      'backing vocals painted, even a line all in parentheses')
+    assert.ok(replies.every(([, style]) => style === 'italic'), 'backing vocals in grey italic')
     const replyEdge = () => evaluate(win, `Math.round(document.querySelector('#song-lines .voice-reply').getBoundingClientRect().right * 10)`)
     const replyRight = await replyEdge()
     const before = await rowLayout(win)
