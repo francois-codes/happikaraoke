@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette 2 colonnes</title>
+<style>
+  :root {
+    --page: #e9ecef; --panel: #ffffff; --ink: #1d232b; --muted: #66707c; --line: #d4d9df;
+    --app-bg: #eef3f8; --app-ink: #111; --chip: #c9dcdc; --head-bg: #ffffff; --head-ink: #111;
+    --admin: #e5383b; --next: #1e88e5;
+    --section-intro: #8a8f98; --section-verse: #1e88e5; --section-chorus: #e5383b; --section-bridge: #ff8c00;
+  }
+  .device.dark {
+    --app-bg: #1b3768; --app-ink: #f2f5f9; --chip: #5d8fb0; --head-bg: #121a26; --head-ink: #f2f5f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .bar label { display: flex; gap: 6px; align-items: center; }
+  .bar select, .bar button, .bar input { font: inherit; }
+  .bar button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f6f7f9; cursor: pointer; }
+  .bar button.on { background: #1d232b; color: #fff; }
+  .stats { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage { padding: 16px; display: flex; justify-content: center; }
+  .fit { position: relative; }
+  .scaler { transform-origin: top left; position: absolute; left: 0; top: 0; }
+  .bezel { background: #111; border-radius: 34px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .device { position: relative; overflow: hidden; border-radius: 14px; background: var(--app-bg); color: var(--app-ink); display: flex; flex-direction: column; }
+  .safari { height: 74px; background: #2b2f36; color: #cfd5dc; display: flex; align-items: center; justify-content: center; font: 15px -apple-system, sans-serif; flex: none; }
+  .safari span { background: #444a53; border-radius: 10px; padding: 6px 120px; }
+  .apphead { height: 56px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: var(--head-bg); color: var(--head-ink); font: 700 22px -apple-system, sans-serif; }
+  .apphead i { width: 30px; height: 30px; border-radius: 7px; background: #9cc9c4; display: inline-block; }
+  .cols { flex: 1; display: flex; gap: var(--gutter); padding: 0 var(--pad); position: relative; min-height: 0; }
+  .col { flex: 1; min-width: 0; overflow: hidden; position: relative; padding-left: 18px; margin-left: -18px; }
+  .cols.one .col + .col { display: none; }
+  .divider { position: absolute; top: 12px; bottom: 12px; width: 1px; background: color-mix(in srgb, var(--app-ink) 18%, transparent); }
+  .cols.one .divider { display: none; }
+
+  .song { font-family: monospace; font-size: var(--fs); }
+  .row { position: relative; height: var(--row); white-space: pre; line-height: var(--row); }
+  .row .lyr { position: absolute; left: 0; bottom: 0;}
+  .row .chd { position: absolute; left: 0; white-space: pre; font-weight: bold; line-height: 1; font-size: .8em; }
+  .chip { background: var(--chip); padding: 1px 3px; margin: 0 -3px; border-radius: 2px; }
+  .row.cont::before { content: "↪"; position: absolute; left: -16px; color: #f2b705; font-size: .7em; }
+  .row.admin { background: color-mix(in srgb, var(--admin) 14%, transparent); box-shadow: inset 3px 0 0 var(--admin); }
+  .sec { height: calc(var(--row) * .9); display: flex; align-items: flex-end; padding-bottom: calc(var(--row) * .08); }
+  .sec strong { font: 700 calc(var(--fs) * 1.25) -apple-system, sans-serif; padding: 0 .3em; border-radius: .15em; background: color-mix(in srgb, var(--c) 24%, transparent); }
+  .gap { height: calc(var(--row) * .35); }
+  .meta { height: calc(var(--row) * 1.1); display: flex; align-items: center; font: 600 calc(var(--fs) * .9) -apple-system, sans-serif; opacity: .75; }
+  .block { position: relative; }
+  .block[data-sec]::after { content: ""; position: absolute; left: -9px; top: 0; bottom: 0; width: 3px; background: var(--c); }
+  .turnflash { position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--next) 18%, transparent); opacity: 0; transition: opacity .5s; }
+  .turnflash.go { opacity: 1; transition: none; }
+  .badge { position: absolute; right: 10px; bottom: 8px; font: 12px -apple-system, sans-serif; opacity: .6; }
+  .notes { max-width: 1000px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); }
+  .notes b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <label>Appareil
+    <select id="dev">
+      <option value="pro">iPad Pro 13" (1366×1024)</option>
+      <option value="std">iPad 11" standard (1180×820)</option>
+    </select>
+  </label>
+  <span>
+    <button id="m1">1 colonne (actuel)</button>
+    <button id="m2" class="on">2 colonnes</button>
+  </span>
+  <label>Zoom <input id="zoom" type="range" min="55" max="110" step="5" value="85"> <b id="zoomv">85 %</b></label>
+  <label><input id="dark" type="checkbox" checked> Sombre</label>
+  <span>
+    <button id="prev">◀ ligne</button>
+    <button id="play">▶ Lecture</button>
+    <button id="next">ligne ▶</button>
+  </span>
+  <span class="stats" id="stats"></span>
+</div>
+
+<div class="stage"><div class="fit" id="fit"><div class="scaler" id="scaler"><div class="bezel"><div class="device dark" id="device">
+  <div class="safari"><span>▲ 10.0.1.111:8081</span></div>
+  <div class="apphead"><i></i><span id="title"></span></div>
+  <div class="cols" id="cols">
+    <div class="col" id="colL"></div>
+    <div class="divider" id="divider"></div>
+    <div class="col" id="colR"></div>
+    <div class="turnflash" id="flash"></div>
+    <div class="badge" id="badge"></div>
+  </div>
+</div></div></div></div></div>
+
+<div class="notes">
+  <p><b>Comment lire la maquette.</b> La ligne surlignée en rouge est la ligne de l'admin. La colonne de droite est la suite de celle de gauche. Quand l'admin arrive au milieu de la colonne de droite, tout avance d'une colonne : la droite passe à gauche (flash bleu). Les lignes marquées ↪ sont des lignes trop longues coupées en deux.</p>
+  <p><b>Taille du texte.</b> 100 % = la taille actuelle du mode accords (2,5 vmin, rangée de 8 vmin). La police est la « monospace » du navigateur : sur iPad c'est Courier, un peu plus large qu'ici sur Mac.</p>
+</div>
+
+<script>
+const SONG = "La tribu de Dana\nManau\nCm\nRap 90s\n\n# intro\n| Cm    | Bb    |    Ab      | Gm       |\n\n| Cm    | Bb    | Ab     Gm  | Cm       |\n\n\n# Verse 1\n| Cm    | Bb    |    Ab      | Gm      |\n\nCm                                               Bb\nLe vent souffle sur les plaines de la Bretagne armoricaine,\nAb\nje jette un dernier\n                                 Gm\nregard sur ma femme, mon fils et mon domaine.\nCm                            Bb                   Ab\nAkim, le fils du forgeron est venu de me chercher, les druides ont décidé de\n                         Gm\nmener le combat dans la vallée.\n\nCm                           Bb\nLà, où tous nos ancêtres, de géants guerriers celtes,\n          Ab                                   Gm\naprès de grandes batailles, se sont imposés en maîtres,\nCm\nc'est l'heure maintenant\n                   Bb\nde défendre notre terre\n                     Ab\ncontre une armée de Cimmériens\n                    Gm\nprête à croiser le fer.\n\nCm                                     Bb\nToute la tribu s'est réunie autour de grands menhirs,\n      Ab\npour invoquer les dieux\n                      Gm\nafin qu'ils puissent nous bénir.\nCm\nAprès cette prière avec mes frères\n      Bb\nsans faire état de zèle,\n               Ab\nles chefs nous ont donnés à tous\n               Gm\ndes gorgées d'hydromel,\n\nCm                                         Bb\npour le courage, pour pas qu'il n'y ait de faille,\n            Ab\npour rester grands et fiers\n                           Gm\nquand nous serons dans la bataille\nCm\ncar c'est la première fois pour moi\nBb\nque je pars au combat\n      Ab                                 Gm\net j'espère être digne de la tribu de Dana.\n\n\n# Refrain\n         Cm   Bb      Ab      Gm\nDans la vallée_____ de Dana la lilala\n         Cm    Bb           Ab     Gm | Cm\nDans la vallée___ j'ai pu entendre les échos.\n          Cm   Bb     Ab       Gm\nDans la vallée____ de Dana la lilala\n         Cm     Bb                Ab      Gm        Cm\nDans la vallée_____ des chants de guerre près des tombeaux.\n\n\n# Verse 2\nCm                             Bb\nAprès quelques incantations de druides et de magie,\n             Ab\ntoute la tribu,\n                                  Gm\nle glaive en main courait vers l'ennemi,\nCm\nla lutte était terrible\n          Bb\net je ne voyais que les ombres,\n          Ab\ntranchant l'ennemi\n\n                         Gm\nqui revenait toujours en surnombre.\nCm\nMes frères tombaient l'un après l'autre\n           Bb\ndevant mon regard,\n                  Ab\nsous le poids des armes\n                         Gm\nque possédaient tous ces barbares,\n\nCm                            Bb\ndes lances, des haches et des épées\n               Ab\ndans le jardin d'Eden\n                         Gm\nqui écoulait du sang sur l'herbe\nCm\nverte de la plaine.\n                Bb\nComme ces jours de peine\n           Ab\noù l'homme se traîne\n                                     Gm\nà la limite du règne du mal et de la haine,\n\nCm                                   Bb\nfaillait-il continuer ce combat déjà perdu,\n     Ab                                Gm\nmais telle était la fierté de toute la tribu,\nCm                                    Bb\nla lutte a continué comme ça jusqu'au soleil couchant,\n   Ab                       Gm\nde férocité extrême en plus d'acharnement,\nCm                                        Bb\nfallait défendre la terre de nos ancêtres enterrés là\nAb                                     Gm\net pour toutes les lois de la tribu de Dana.\n\n\n# Refrain\n          Cm   Bb      Ab      Gm\nDans la vallée_____ de Dana la lilala\n         Cm    Bb           Ab     Gm | Cm\nDans la vallée___ j'ai pu entendre les échos.\n          Cm   Bb     Ab       Gm\nDans la vallée____ de Dana la lilala\n         Cm     Bb                Ab      Gm        Cm\nDans la vallée_____ des chants de guerre près des tombeaux.\n\nCm\nAu bout de la vallée on entendait\n   Bb\nle son d'une corne,\n          Ab                         Gm\nd'un chef ennemi qui rappelait toute sa horde,\nCm\navait-il compris\n            Bb\nqu'on lutterait même en enfer\n    Ab                                     Gm\net qu'à la tribu de Dana appartenaient ces terres.\n\nCm                         Bb\nLes guerriers repartaient, je ne comprenais pas\n               Ab                                  Gm\ntout le chemin qu'ils avaient fait pour en arriver là,\nCm                                      Bb\nquand mon regard se posa tout autour de moi,\n        Ab\nj'étais le seul debout de la tribu\n      Gm\nvoilà pourquoi.\n\nCm                                         Bb\nMes doigts se sont écartés tout en lâchant mes armes\n      Ab                                       Gm\net le long de mes joues se sont mises à coules des larmes,\nCm\nje n'ai jamais compris\n                         Bb\npourquoi les dieux m'ont épargné\n           Ab\nde ce jour noir de notre histoire\n         Gm\nque j'ai contée.\n\nCm\nLe vent souffle toujours\n                Bb\nsur la Bretagne armoricaine\n   Ab\net j'ai rejoint ma femme,\n                Gm\nmon fils et mon domaine,\nCm\nj'ai tout reconstruit de mes mains pour\n           Bb\nen arriver là,\nAb                                Gm\nje suis devenu roi de la tribu de Dana.\n\n\n# Refrain\n          Cm   Bb      Ab      Gm\nDans la vallée_____ de Dana la lilala\n         Cm    Bb           Ab     Gm | Cm\nDans la vallée___ j'ai pu entendre les échos.\n          Cm   Bb     Ab       Gm\nDans la vallée____ de Dana la lilala\n         Cm     Bb                Ab      Gm        Cm\nDans la vallée_____ des chants de guerre près des tombeaux.\n";
+const FILE = "songs-library/Mano - la tribu de Dana.txt";
+
+// ---------- parsing (simplified version of the app's parser) ----------
+const CHORD = /^(\|?)([A-G][#b]?(m|maj|min|dim|aug|sus|add|M)?\d*(\/[A-G][#b]?)?|\|)$/;
+function isChordLine(l) {
+  const t = l.trim().split(/\s+/).filter(Boolean);
+  return t.length > 0 && t.every(x => CHORD.test(x));
+}
+function chordsOf(l) {
+  const out = []; const re = /\S+/g; let m;
+  while ((m = re.exec(l))) out.push({ pos: m.index, text: m[0] });
+  return out;
+}
+function kindOf(name) {
+  const n = name.toLowerCase();
+  if (/refrain|chorus/.test(n)) return 'chorus';
+  if (/bridge|pont/.test(n)) return 'bridge';
+  if (/intro|outro/.test(n)) return 'intro';
+  return 'verse';
+}
+function parse(text) {
+  const lines = text.replace(/\r/g, '').split('\n');
+  const head = lines.slice(0, 4);
+  const items = []; let sec = null;
+  for (let i = 4; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith('#')) { sec = { name: l.replace(/^#\s*/, ''), kind: kindOf(l) }; items.push({ type: 'sec', sec }); continue; }
+    if (!l.trim()) { items.push({ type: 'gap', sec }); continue; }
+    if (isChordLine(l)) {
+      const nx = lines[i + 1];
+      if (nx !== undefined && nx.trim() && !nx.startsWith('#') && !isChordLine(nx)) {
+        items.push({ type: 'pair', chords: chordsOf(l), lyr: nx, sec }); i++;
+      } else items.push({ type: 'pair', chords: chordsOf(l), lyr: '', sec, bars: true });
+      continue;
+    }
+    items.push({ type: 'pair', chords: [], lyr: l, sec });
+  }
+  return { title: head[0], artist: head[1], key: head[2], style: head[3], items };
+}
+
+// ---------- wrapping a chord + lyric pair to W characters ----------
+function wrapPair(p, W) {
+  const rows = []; let lyr = p.lyr; let chords = p.chords.slice(); let cont = false;
+  for (let guard = 0; guard < 20; guard++) {
+    const end = Math.max(lyr.length, ...chords.map(c => c.pos + c.text.length), 0);
+    if (end <= W) { rows.push({ lyr, chords, cont }); break; }
+    let b;
+    if (p.bars || !lyr.trim()) {
+      const bars = chords.filter(c => c.text.startsWith('|') && c.pos > 0 && c.pos <= W);
+      b = bars.length ? bars[bars.length - 1].pos : W;
+    } else {
+      b = lyr.lastIndexOf(' ', W);
+      if (b <= 0) b = Math.min(W, lyr.length);
+    }
+    rows.push({ lyr: lyr.slice(0, b), chords: chords.filter(c => c.pos < b), cont });
+    let rest = lyr.slice(b); const lead = rest.length - rest.trimStart().length;
+    const shift = b + (p.bars ? 0 : lead);
+    lyr = rest.trimStart();
+    chords = chords.filter(c => c.pos >= b).map(c => ({ pos: Math.max(0, c.pos - shift), text: c.text }));
+    cont = true;
+  }
+  return rows;
+}
+function chordHTML(chords) {
+  let s = ''; let len = 0;
+  for (const c of chords) {
+    let pos = c.pos; if (pos < len) pos = len + (len ? 1 : 0);
+    s += ' '.repeat(pos - len);
+    if (c.text === '|') s += '|';
+    else if (c.text.startsWith('|')) s += '|<span class="chip">' + esc(c.text.slice(1)) + '</span>';
+    else s += '<span class="chip">' + esc(c.text) + '</span>';
+    len = pos + c.text.length;
+  }
+  return s;
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// ---------- state ----------
+const DEV = { pro: { w: 1366, h: 1024 }, std: { w: 1180, h: 820 } };
+const st = { dev: 'pro', two: true, zoom: 0.85, admin: 0, first: 0, playing: null };
+const song = parse(SONG);
+document.getElementById('title').textContent = song.artist + ' - ' + song.title;
+
+let blocks = [];   // { el, rowIdx: [admin-able row ids] }
+let rowsFlat = []; // { block }
+let columns = [];  // arrays of block indexes
+let W = 0;
+
+function layout() {
+  const d = DEV[st.dev]; const vmin = Math.min(d.w, d.h) / 100;
+  const device = document.getElementById('device');
+  device.style.width = d.w + 'px'; device.style.height = d.h + 'px';
+  const fs = 2.5 * vmin * st.zoom, row = 8 * vmin * st.zoom;
+  const pad = Math.round(2.2 * vmin), gutter = Math.round(4 * vmin);
+  device.style.setProperty('--fs', fs + 'px'); device.style.setProperty('--row', row + 'px');
+  device.style.setProperty('--pad', pad + 'px'); device.style.setProperty('--gutter', gutter + 'px');
+  const cols = document.getElementById('cols');
+  cols.classList.toggle('one', !st.two);
+
+  // character width of the monospace font at this size
+  const probe = document.createElement('span');
+  probe.className = 'song'; probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  probe.style.setProperty('--fs', fs + 'px'); probe.textContent = 'x'.repeat(100);
+  document.body.appendChild(probe); const cw = probe.getBoundingClientRect().width / 100; probe.remove();
+
+  const colW = st.two ? (d.w - 2 * pad - gutter) / 2 : (d.w - 2 * pad) * 11 / 14; // 1 col = app's 11/14 width in chords mode
+  W = Math.floor(colW / cw);
+  const colH = d.h - 74 - 56;
+
+  // build blocks
+  blocks = []; rowsFlat = [];
+  const mk = (html, cls, sec) => { const el = document.createElement('div'); el.className = 'block ' + (cls || ''); el.innerHTML = html; if (sec) { el.dataset.sec = sec.kind; el.style.setProperty('--c', 'var(--section-' + sec.kind + ')'); } return el; };
+  blocks.push({ el: mk('<div class="meta">' + esc(song.key + ' · ' + song.style) + '</div>'), rows: [] });
+  let wrapped = 0; let pendingSec = null;
+  for (const it of song.items) {
+    if (it.type === 'sec') { pendingSec = it.sec; continue; }
+    if (it.type === 'gap') { if (!pendingSec) blocks.push({ el: mk('<div class="gap"></div>', '', null), rows: [] }); continue; }
+    const rows = wrapPair(it, W); if (rows.length > 1) wrapped++;
+    let html = '';
+    if (pendingSec) html += '<div class="sec"><strong style="--c:var(--section-' + pendingSec.kind + ')">' + esc(pendingSec.name) + '</strong></div>';
+    rows.forEach(r => {
+      html += '<div class="row' + (r.cont ? ' cont' : '') + '"><span class="chd" style="top:calc(var(--row)*.08)">' + chordHTML(r.chords) + '</span><span class="lyr" style="bottom:calc(var(--row)*.12);line-height:1">' + esc(r.lyr) + '</span></div>';
+    });
+    pendingSec = null;
+    const b = { el: mk(html, '', it.sec), rows: [] };
+    blocks.push(b);
+  }
+
+  // measure and pack whole blocks into columns of height colH
+  const meas = document.createElement('div'); meas.className = 'song';
+  meas.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:' + colW + 'px';
+  device.appendChild(meas);
+  blocks.forEach(b => meas.appendChild(b.el));
+  columns = []; let cur = [], h = 0;
+  blocks.forEach((b, i) => {
+    const bh = b.el.offsetHeight; // offsetHeight ignores the preview scale b.h = bh;
+    if (h + bh > colH - 8 && cur.length) { columns.push(cur); cur = []; h = 0; }
+    cur.push(i); h += bh;
+  });
+  if (cur.length) columns.push(cur);
+  meas.remove();
+
+  rowsFlat = [];
+  blocks.forEach((b, i) => b.el.querySelectorAll('.row').forEach(r => rowsFlat.push({ el: r, block: i })));
+  st.admin = Math.min(st.admin, rowsFlat.length - 1);
+  st.wrapped = wrapped; st.cw = cw;
+
+  scaleToFit(d);
+  render(false);
+}
+
+function colOfBlock(i) { return columns.findIndex(c => c.includes(i)); }
+
+function render(animate) {
+  rowsFlat.forEach((r, i) => r.el.classList.toggle('admin', i === st.admin));
+  const a = rowsFlat[st.admin]; const ac = colOfBlock(a.block);
+  if (st.two) {
+    // turn when the admin reaches the middle of the right column
+    if (ac < st.first) st.first = ac;
+    if (ac >= st.first + 1) {
+      const colBlocks = columns[ac]; const pos = colBlocks.indexOf(a.block) / colBlocks.length;
+      const target = ac > st.first + 1 ? ac - 1 : (pos >= 0.5 ? ac : st.first);
+      if (target !== st.first) { st.first = target; if (animate) flash(); }
+    }
+  } else st.first = ac;
+  fill('colL', columns[st.first] || []);
+  fill('colR', st.two ? (columns[st.first + 1] || []) : []);
+  const d = DEV[st.dev];
+  document.getElementById('divider').style.left = (d.w / 2) + 'px';
+  const linesPerCol = Math.floor((d.h - 130) / (8 * Math.min(d.w, d.h) / 100 * st.zoom));
+  document.getElementById('badge').textContent = st.two ? ('colonnes ' + (st.first + 1) + '–' + (st.first + 2) + ' / ' + columns.length) : ('écran ' + (st.first + 1) + ' / ' + columns.length);
+  document.getElementById('stats').textContent =
+    W + ' car./colonne · ~' + linesPerCol + ' lignes/colonne · ' + st.wrapped + ' lignes coupées · ' + (st.two ? columns.length + ' colonnes' : columns.length + ' écrans') + ' pour le morceau';
+}
+function fill(id, idx) { const c = document.getElementById(id); c.innerHTML = ''; const s = document.createElement('div'); s.className = 'song'; idx.forEach(i => s.appendChild(blocks[i].el)); c.appendChild(s); }
+function flash() { const f = document.getElementById('flash'); f.classList.add('go'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('go'))); }
+function scaleToFit(d) {
+  const totalW = d.w + 44, totalH = d.h + 44;
+  const k = Math.min(1, (window.innerWidth - 32) / totalW);
+  const sc = document.getElementById('scaler');
+  sc.style.transform = 'scale(' + k + ')';
+  const fit = document.getElementById('fit'); fit.style.width = (totalW * k) + 'px'; fit.style.height = (totalH * k) + 'px';
+}
+
+function step(n) { st.admin = Math.max(0, Math.min(rowsFlat.length - 1, st.admin + n)); render(true); if (st.admin === rowsFlat.length - 1) stop(); }
+function stop() { clearInterval(st.playing); st.playing = null; document.getElementById('play').textContent = '▶ Lecture'; }
+document.getElementById('next').onclick = () => step(1);
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('play').onclick = () => {
+  if (st.playing) return stop();
+  st.playing = setInterval(() => step(1), 900); document.getElementById('play').textContent = '⏸ Pause';
+};
+document.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1); if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1); });
+document.getElementById('dev').onchange = e => { st.dev = e.target.value; layout(); };
+document.getElementById('m1').onclick = () => { st.two = false; st.zoom = 1; syncZoom(); toggleMode(); layout(); };
+document.getElementById('m2').onclick = () => { st.two = true; st.zoom = 0.85; syncZoom(); toggleMode(); layout(); };
+function toggleMode() { document.getElementById('m1').classList.toggle('on', !st.two); document.getElementById('m2').classList.toggle('on', st.two); }
+function syncZoom() { document.getElementById('zoom').value = Math.round(st.zoom * 100); document.getElementById('zoomv').textContent = Math.round(st.zoom * 100) + ' %'; }
+document.getElementById('zoom').oninput = e => { st.zoom = e.target.value / 100; syncZoom(); layout(); };
+document.getElementById('dark').onchange = e => document.getElementById('device').classList.toggle('dark', e.target.checked);
+window.addEventListener('resize', () => scaleToFit(DEV[st.dev]));
+layout();
+</script>
+</body>
+</html>

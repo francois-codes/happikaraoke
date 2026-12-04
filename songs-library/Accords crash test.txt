@@ -46,3 +46,14 @@ Des lignes avec des accords à la fin
     C'est bizarre le C' en début de ligne avec 2 espaces avant
   | A#dim         B7sus  B7
 Fout le bazar dans la grille (surtout si on transpose)
+
+# Mesure à cheval : -> en fin de ligne, accord tenu entre parenthèses
+| Cm               | Ab
+On enchaîne sur la partie suivante
+                | Eb  ->
+  Vous comprenez
+
+[Interlude]
+  (Eb) Bb/Eb   | Ab/Eb   Eb   |
+
+| Eb   Bb/Eb   | Ab/Eb   Eb   |
