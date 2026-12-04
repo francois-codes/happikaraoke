@@ -1,5 +1,5 @@
+import { parseChordToken } from '@/lib/chordToken'
 import { useStore } from '@/store'
-import { Chord } from '@shared/lib/song/chord'
 import { FC } from 'react'
 import { ChordLabel } from './Chord'
 
@@ -12,16 +12,20 @@ function simplifyChord(content: string, guitaristMode: boolean) {
 }
 
 export const ChordOrWord: FC<{ content: string }> = ({ content }) => {
-  const chordLabel = content.replace('|', '')
-  const isChord = Chord.isChord(chordLabel)
   const hasBar = content.startsWith('|')
+  const token = parseChordToken(content.replace('|', ''))
   const { guitaristMode } = useStore()
 
   return (
     <span className="chord-font font-mono">
-      {isChord && hasBar && '|'}
-      {isChord ? (
-        <ChordLabel label={simplifyChord(chordLabel, guitaristMode)} />
+      {token && hasBar && '|'}
+      {token ? (
+        <>
+          {token.chord !== null && (
+            <ChordLabel label={simplifyChord(token.chord, guitaristMode)} held={token.held} />
+          )}
+          {token.arrow && '->'}
+        </>
       ) : (
         content.replace('_', ' ')
       )}
