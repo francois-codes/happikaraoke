@@ -22,6 +22,7 @@ import { ToggleDrummerMode } from './ToggleDrummerMode'
 import { ToggleGuitaristMode } from './ToggleGuitaristMode'
 import { ToggleMusicianScroll } from './ToggleMusicianScroll'
 import { ToggleStructureBar } from './ToggleStructureBar'
+import { MixerSettings } from '../Mixer/MixerSettings'
 
 export function SettingsPanel() {
   const theme = useDarkTheme()
@@ -94,6 +95,11 @@ export function SettingsPanel() {
               <ToggleGuitaristMode />
               <ToggleDrummerMode />
             </MenuBlock>
+            {isAdmin && (
+              <MenuBlock title="Retours musiciens">
+                <MixerSettings />
+              </MenuBlock>
+            )}
             {isAdmin && (
               <MenuBlock title="Lives">
                 <LivesList />

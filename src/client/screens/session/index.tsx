@@ -10,6 +10,7 @@ import { ScrollProvider } from '@/contexts/scroll'
 import { useStore } from '@/store'
 import { useRef } from 'react'
 import { useScrollMasterSync } from '@/lib/useScrollMasterSync'
+import { MixerPanel } from '@/components/Mixer/MixerPanel'
 
 export function SessionScreen() {
   const { isAdmin } = useStore()
@@ -39,6 +40,8 @@ export function SessionScreen() {
           </div>
           <StructureBar />
         </div>
+        {/* "Mon retour": over the right part of the grid, never resizing it (layout and scroll unchanged). */}
+        <MixerPanel />
       </main>
     </Screen>
   )

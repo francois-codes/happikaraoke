@@ -15,7 +15,12 @@ await build({
     }))
   } }]
 })
-const env = { ...process.env, KARAOKE_PROJECT_ROOT: process.cwd() }
+// Fake XR18 for the "Mon retour" checks (the app talks to it on MIXER_PORT instead of 10024)
+await build({
+  entryPoints: ['tests/support/fakeXr18.ts'], outfile: 'node_modules/.cache/karaoke-fake-xr18/fake-xr18.cjs',
+  bundle: true, platform: 'node', format: 'cjs', tsconfig: 'tsconfig.web.json', logLevel: 'warning'
+})
+const env = { ...process.env, KARAOKE_PROJECT_ROOT: process.cwd(), MIXER_PORT: '18024' }
 delete env.ELECTRON_RUN_AS_NODE
 const result = spawnSync(require('electron'), [resolve('tests/electron/smoke.cjs')], {
   stdio: 'inherit', env
