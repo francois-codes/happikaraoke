@@ -613,6 +613,7 @@ async function run() {
   const { FakeXr18 } = require(join(root, 'node_modules/.cache/karaoke-fake-xr18/fake-xr18.cjs'))
   const fake = new FakeXr18()
   await fake.start(Number(process.env.MIXER_PORT), '127.0.0.1')
+  fake.fixedMeters.set(3, -6) // ch Louis at −6 dB on the meters
   const band = new BrowserWindow({ width: 1180, height: 820, show: true,
     webPreferences: { partition: 'smoke-band', backgroundThrottling: false } })
   await band.loadURL('http://localhost:18081/join')
@@ -672,7 +673,8 @@ async function run() {
   while (!(fake.lastWritten('/ch/04/mix/03/level')?.value > 0.6) && Date.now() < writtenEnd) await delay(50)
   const written = fake.lastWritten('/ch/04/mix/03/level')
   assert.ok(written && written.value > 0.6, `the fake XR18 received the send of ch Louis to bus 3 (${written?.value})`)
-  const writes = fake.received.filter((m) => m.args.length > 0).map((m) => m.address)
+  // (/meters only asks for the signal levels: it changes nothing on the mixer)
+  const writes = fake.received.filter((m) => m.args.length > 0 && m.address !== '/meters').map((m) => m.address)
   assert.ok(writes.every((a) => /\/mix\/0\d\/level$|^\/bus\/\d\/mix\/fader$/.test(a)), `only aux sends / bus masters written: ${writes.join(', ')}`)
 
   console.log('  mon retour: send written')
@@ -680,6 +682,11 @@ async function run() {
   fake.change('/ch/01/mix/03/level', { type: 'f', value: 0.1 })
   await waitFor(band, `document.querySelector('[data-testid="mixer-source-ch01"] [role="slider"]')?.getAttribute('aria-valuenow') === '0.1'`)
   console.log('  mon retour: mixer change followed')
+  // meters: the panel asked for them, ch Louis shows −6 dB, the bus master its output
+  assert.ok(fake.metersSubscribed, 'the open panel subscribed to the meters')
+  await waitFor(band, `document.querySelector('[data-testid="mixer-source-ch04-meter"]')?.dataset.db === '-6'`)
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-master-meter"]')`)
+  console.log('  mon retour: meters shown')
   // groups: default groups from the names, editor opens and closes
   assert.ok((await evaluate(band, `document.querySelector('[data-testid="mixer-groups-zone"]')?.innerText ?? ''`)).includes('Voix'), 'default groups')
   await evaluate(band, `document.querySelector('[data-testid="mixer-groups-button"]').click()`)
@@ -697,7 +704,7 @@ async function run() {
   await waitFor(band, `!document.querySelector('[data-testid="mixer-panel"]')`)
   await evaluate(band, `document.querySelector('[data-testid="mixer-button"]').click()`)
   await waitFor(band, `!!document.querySelector('[data-testid="mixer-source-ch04"]')`)
-  console.log('PASS Mon retour: code once, bus from the mixer, send written, mixer changes followed, grid untouched')
+  console.log('PASS Mon retour: code once, bus from the mixer, send written, mixer changes followed, meters shown, grid untouched')
 
   // admin switches the retours off: the panel closes and the button disappears
   await openSettings(admin, 'Retours musiciens')

@@ -1,6 +1,6 @@
 import { getPersistedConfig, upsertPersistedConfig } from '@shared/lib/data/config'
-import { mixerLevelChanged, mixerStateChanged, mixerStatusChanged } from '@shared/messages/mixer'
-import type { MixerAuth, MixerFaderKey, MixerLevelChange, MixerSettings, MixerState } from '@shared/types/mixer'
+import { mixerLevelChanged, mixerMetersChanged, mixerStateChanged, mixerStatusChanged } from '@shared/messages/mixer'
+import type { MixerAuth, MixerFaderKey, MixerLevelChange, MixerMeters, MixerSettings, MixerState } from '@shared/types/mixer'
 import { UserType } from '@shared/types'
 import { XR18_BUS_COUNT, type MixerDriver, type MixerSnapshot } from './driver'
 import { clampFader } from './faderLaw'
@@ -18,6 +18,7 @@ export async function setMixerDriver(next: MixerDriver): Promise<void> {
   driver = next
   next.onEvent((event) => {
     if (event.kind === 'level') void broadcastLevel(event.change)
+    else if (event.kind === 'meters') collectMeters(event.meters)
     else scheduleStateBroadcast()
   })
   const settings = await readSettings()
@@ -28,6 +29,7 @@ export async function setMixerDriver(next: MixerDriver): Promise<void> {
 export function clearMixerDriver(): void {
   driver?.stop()
   driver = null
+  stopMeters()
 }
 
 function newCode(): string {
@@ -112,7 +114,10 @@ export async function updateMixerSettings(patch: MixerSettingsPatch): Promise<Mi
 
   if (driver) {
     if (after.enabled && (!before.enabled || after.ip !== before.ip)) driver.start(after.ip)
-    if (!after.enabled && before.enabled) driver.stop()
+    if (!after.enabled && before.enabled) {
+      driver.stop()
+      stopMeters()
+    }
   }
   if (after.enabled !== before.enabled) mixerStatusChanged.server.emit({ enabled: after.enabled })
   scheduleStateBroadcast()
@@ -188,4 +193,49 @@ function scheduleStateBroadcast(): void {
     stateTimer = null
     void getMixerState().then((state) => mixerStateChanged.server.emit(state))
   }, 150)
+}
+
+// ── Meters ────────────────────────────────────────────────────────────────────────────────────────────
+// The mixer sends levels every 50 ms. They are only asked for while a "Mon retour" panel is open (each
+// panel says so every few seconds), and devices get the loudest value of each 100 ms window.
+
+const METERS_EVERY_MS = 100
+/** A panel that has not said "still watching" for this long is considered closed. */
+export const METERS_WATCH_MS = 12000
+
+let lastWatch = 0
+let watchTimer: ReturnType<typeof setInterval> | null = null
+let meterTimer: ReturnType<typeof setTimeout> | null = null
+let pendingMeters: MixerMeters | null = null
+
+/** A panel is open (called when it opens, then every few seconds). */
+export async function watchMixerMeters(): Promise<void> {
+  if (!driver || !(await readSettings()).enabled) return
+  lastWatch = Date.now()
+  driver.setMetersWanted(true)
+  watchTimer ??= setInterval(() => {
+    if (Date.now() - lastWatch > METERS_WATCH_MS) stopMeters()
+  }, 1000)
+}
+
+function stopMeters(): void {
+  driver?.setMetersWanted(false)
+  if (watchTimer) clearInterval(watchTimer)
+  if (meterTimer) clearTimeout(meterTimer)
+  watchTimer = null
+  meterTimer = null
+  pendingMeters = null
+}
+
+const louder = (a: number[], b: number[]): number[] => b.map((v, i) => Math.max(v, a[i] ?? v))
+
+function collectMeters(meters: MixerMeters): void {
+  pendingMeters = pendingMeters
+    ? { sources: louder(pendingMeters.sources, meters.sources), buses: louder(pendingMeters.buses, meters.buses) }
+    : meters
+  meterTimer ??= setTimeout(() => {
+    meterTimer = null
+    if (pendingMeters) mixerMetersChanged.server.emit(pendingMeters)
+    pendingMeters = null
+  }, METERS_EVERY_MS)
 }

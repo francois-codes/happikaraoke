@@ -20,6 +20,11 @@ export class FakeXr18 {
   readonly received: OscMessage[] = []
   private socket = dgram.createSocket('udp4')
   private subscribers = new Map<string, dgram.RemoteInfo>()
+  /** /meters/1 subscribers and when their 10 s subscription ends. */
+  private meterSubscribers = new Map<string, { to: dgram.RemoteInfo; until: number }>()
+  private meterTimer: NodeJS.Timeout | null = null
+  /** Fixed levels (dB) by /meters/1 index, overriding the moving fake signal. */
+  readonly fixedMeters = new Map<number, number>()
   port = 0
 
   constructor() {
@@ -56,7 +61,44 @@ export class FakeXr18 {
   }
 
   stop(): Promise<void> {
+    if (this.meterTimer) clearInterval(this.meterTimer)
+    this.meterTimer = null
     return new Promise((resolve) => this.socket.close(() => resolve()))
+  }
+
+  /** Whether someone is subscribed to the meters right now. */
+  get metersSubscribed(): boolean {
+    const now = Date.now()
+    return [...this.meterSubscribers.values()].some((s) => s.until > now)
+  }
+
+  /** The 40 levels of /meters/1 (dB): a slowly moving signal on named channels, silence elsewhere. */
+  meterLevels(now = Date.now()): number[] {
+    const t = now / 1000
+    const wave = (i: number, base: number): number => base + 8 * Math.sin(t * (1.3 + i * 0.37) + i)
+    const out: number[] = []
+    CHANNELS.forEach(([name], i) => out.push(name ? wave(i, -18) : -90))
+    for (let r = 0; r < 5; r++) out.push(wave(20 + r, -30), wave(20 + r, -31))
+    for (let b = 0; b < 6; b++) out.push(wave(40 + b, -12))
+    for (let k = 0; k < 8; k++) out.push(-90)
+    for (const [i, db] of this.fixedMeters) out[i] = db
+    return out
+  }
+
+  private sendMeters(): void {
+    const now = Date.now()
+    const levels = this.meterLevels(now)
+    const blob = Buffer.alloc(4 + levels.length * 2)
+    blob.writeInt32LE(levels.length, 0)
+    levels.forEach((db, i) => blob.writeInt16LE(Math.max(-32768, Math.min(0, Math.round(db * 256))), 4 + i * 2))
+    for (const [key, sub] of this.meterSubscribers) {
+      if (sub.until < now) this.meterSubscribers.delete(key)
+      else this.reply(sub.to, '/meters/1', { type: 'b', value: blob })
+    }
+    if (this.meterSubscribers.size === 0 && this.meterTimer) {
+      clearInterval(this.meterTimer)
+      this.meterTimer = null
+    }
   }
 
   /** A change made on the mixer itself (or in X-AIR-Edit): pushed to subscribers. */
@@ -84,6 +126,15 @@ export class FakeXr18 {
     this.received.push(msg)
     if (msg.address === '/xinfo') {
       this.reply(rinfo, '/xinfo', { type: 's', value: '127.0.0.1' }, { type: 's', value: 'XR18-FAKE' }, { type: 's', value: 'XR18' }, { type: 's', value: '1.22' })
+      return
+    }
+    if (msg.address === '/meters') {
+      // like the real mixer: levels every 50 ms for 10 s after each request
+      const what = msg.args[0]
+      if (what?.type === 's' && what.value === '/meters/1') {
+        this.meterSubscribers.set(`${rinfo.address}:${rinfo.port}`, { to: rinfo, until: Date.now() + 10000 })
+        this.meterTimer ??= setInterval(() => this.sendMeters(), 50)
+      }
       return
     }
     if (msg.address === '/xremote') {

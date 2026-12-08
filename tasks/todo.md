@@ -44,7 +44,8 @@ Décisions de Louis :
 - `npm run test:regression` : 56/56 (OSC, loi de fader, groupes, pilote contre une fausse XR18, droits des endpoints, code qui persiste).
 - `npm run test:electron` : 26 PASS, dont 3 « Mon retour » : rien tant que l'admin n'active pas, code demandé une fois puis mémorisé, bus lus sur la table, envoi écrit sur la fausse XR18 (seulement des sends / masters de bus), changements faits sur la table suivis, grille ni redimensionnée ni scrollée, désactivation = panneau fermé et bouton caché.
 - Captures relues : out/electron-smoke/mixer-admin.png, mixer-band.png.
-- Pas testé : la vraie XR18 de Louis, les vu-mètres (pas faits).
+- Vu-mètres (2026-12-08) : régression 59/59 (décodage /meters/1, abonnement seulement quand demandé, diffusion ~10/s seulement quand un panneau est ouvert, code exigé) ; test Electron : ch Louis à −6 dB affiché, master avec la sortie du bus ; capture mixer-band.png relue.
+- Pas testé : la vraie XR18 de Louis. À vérifier dessus : ordre des retours stéréo dans /meters/1 (aux puis FX 1–4 supposé) et que les barres bougent avec le son.
 
 # CI guard `le_champion.webp` & symlinks multi-CLI — implémenté
 

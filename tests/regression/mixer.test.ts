@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import type { AddressInfo } from 'node:net'
 import { sqlite } from '../support/database'
 import { FakeXr18 } from '../support/fakeXr18'
-import { XAirDriver } from '../../src/server/mixer/xair'
+import { XAirDriver, decodeXAirMeters } from '../../src/server/mixer/xair'
 import { decodeOsc, encodeOsc } from '@shared/lib/mixer/osc'
 import { dbToFader, faderToDb, formatDb, UNITY } from '@shared/lib/mixer/faderLaw'
 import { applyGroupMove, defaultGroups, toggleInGroup } from '@shared/lib/mixer/groups'
@@ -15,7 +15,8 @@ import {
   fetchMixerState,
   fetchMixerStatus,
   setMixerLevelEndpoint,
-  updateMixerSettingsEndpoint
+  updateMixerSettingsEndpoint,
+  watchMixerMetersEndpoint
 } from '@shared/endpoints/mixer'
 import { loginUser } from '@shared/endpoints/user'
 import { config } from '@shared/config'
@@ -23,9 +24,9 @@ import { socketEmitter } from '@shared/server/socketEmitter'
 import type { MixerDriverEvent } from '@shared/lib/mixer/driver'
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
-async function until(check: () => boolean, ms = 2000): Promise<void> {
+async function until(check: () => boolean | Promise<boolean>, ms = 2000): Promise<void> {
   const end = Date.now() + ms
-  while (!check()) {
+  while (!(await check())) {
     if (Date.now() > end) throw new Error('timeout')
     await wait(10)
   }
@@ -137,6 +138,51 @@ test('driver: writes only the aux send / bus master, and follows changes made on
   }
 })
 
+test('meters: /meters/1 blob decoded (int16 LE in 1/256 dB), stereo returns = louder side', () => {
+  const levels = Array.from({ length: 40 }, () => -90)
+  levels[3] = -6.2 // ch04
+  levels[18] = -40 // fx1 L
+  levels[19] = -20 // fx1 R
+  levels[26 + 2] = -3 // bus 3
+  const blob = Buffer.alloc(4 + 80)
+  blob.writeInt32LE(40, 0)
+  levels.forEach((db, i) => blob.writeInt16LE(Math.round(db * 256), 4 + i * 2))
+  const m = decodeXAirMeters(blob)
+  assert.ok(m)
+  assert.equal(m.sources.length, 21)
+  assert.equal(m.sources[3], -6)
+  assert.equal(m.sources[17], -20)
+  assert.equal(m.buses[2], -3)
+  assert.equal(m.sources[0], -90)
+  assert.equal(decodeXAirMeters(Buffer.alloc(10)), null)
+})
+
+test('driver: meters are only asked for while wanted', async () => {
+  const driver = newDriver()
+  const events: MixerDriverEvent[] = []
+  driver.onEvent((e) => events.push(e))
+  driver.start('127.0.0.1')
+  fake.fixedMeters.set(3, -6)
+  try {
+    await until(() => driver.snapshot().connection === 'connected')
+    await wait(300)
+    assert.ok(!fake.received.some((m) => m.address === '/meters'), 'no meters before anyone looks')
+    assert.ok(!events.some((e) => e.kind === 'meters'))
+    driver.setMetersWanted(true)
+    await until(() => events.some((e) => e.kind === 'meters'))
+    const last = events.filter((e) => e.kind === 'meters').at(-1)
+    assert.ok(last?.kind === 'meters' && last.meters.sources[3] === -6)
+    driver.setMetersWanted(false)
+    await wait(100)
+    const count = events.filter((e) => e.kind === 'meters').length
+    await wait(200)
+    assert.equal(events.filter((e) => e.kind === 'meters').length, count, 'ignored once nobody looks')
+  } finally {
+    fake.fixedMeters.clear()
+    driver.stop()
+  }
+})
+
 // ---------- endpoints: admin switch, access code, offered buses ----------
 
 async function call<T>(
@@ -234,6 +280,35 @@ test('retours: nothing until the admin switches them on; code kept until "new co
     assert.equal((await call(setMixerLevelEndpoint, 'POST', '/mixer/level', { code: renewed.data.code, bus: 1, key: 'ch04', value: 0.5 })).status, 403)
     assert.deepEqual((await call(fetchMixerStatus, 'GET', '/mixer/status')).data, { enabled: false })
   } finally {
+    socketEmitter.off('socket:emit', listener)
+    clearMixerDriver()
+  }
+})
+
+test('retours: meters flow to devices only while a panel is open, ~10 per second at most', async () => {
+  const meters: { sources: number[] }[] = []
+  const listener = ({ event, payload }: { event: string; payload: unknown }): void => {
+    if (event === 'mixer:meters') meters.push(payload as { sources: number[] })
+  }
+  socketEmitter.on('socket:emit', listener)
+  fake.fixedMeters.set(3, -6)
+  await setMixerDriver(newDriver())
+  try {
+    const on = await call<{ code: string }>(updateMixerSettingsEndpoint, 'POST', '/mixer/settings', { userId: adminId, enabled: true })
+    const code = on.data.code
+    await until(async () => (await call<{ connection: string }>(fetchMixerState, 'POST', '/mixer/state', { code })).data.connection === 'connected')
+    await wait(300)
+    assert.equal(meters.length, 0, 'nothing sent while no panel is open')
+    assert.equal((await call(watchMixerMetersEndpoint, 'POST', '/mixer/meters', { code: '0000' })).status, 403)
+    assert.equal((await call(watchMixerMetersEndpoint, 'POST', '/mixer/meters', { code })).status, 200)
+    await until(() => meters.length > 0)
+    assert.equal(meters[0].sources[3], -6)
+    const start = meters.length
+    await wait(1000)
+    const perSecond = meters.length - start
+    assert.ok(perSecond >= 5 && perSecond <= 11, `${perSecond} updates in 1 s`)
+  } finally {
+    fake.fixedMeters.clear()
     socketEmitter.off('socket:emit', listener)
     clearMixerDriver()
   }

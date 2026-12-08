@@ -71,3 +71,13 @@ export interface MixerAuth {
   userId?: number
   code?: string
 }
+
+/**
+ * Signal levels in dB (−90 = silence, 0 = full scale), sent ~10 times a second while a "Mon retour" panel
+ * is open. `sources` follows the mixer's source order (ch01…ch16, aux, fx1…fx4; stereo returns = louder
+ * side), `buses` the aux buses 1…6 (bus output).
+ */
+export interface MixerMeters {
+  sources: number[]
+  buses: number[]
+}

@@ -13,13 +13,25 @@ interface MixerFaderProps {
   min?: number
   onChange: (value: number) => void
   onDragChange?: (dragging: boolean) => void
+  /** Signal level in dB, drawn as a thin bar beside the track; undefined = no meter. */
+  meter?: number
   testId?: string
 }
 
 const PAD = 14
+/** Bottom of the meter scale. */
+const METER_MIN_DB = -60
+
+/** Height (0..1) and colour of a meter bar: green, yellow from −12 dB, red from −3 dB. */
+export function meterLook(db: number): { height: number; color: string } {
+  const height = Math.min(1, Math.max(0, (db - METER_MIN_DB) / -METER_MIN_DB))
+  const color = db >= -3 ? '#e5383b' : db >= -12 ? '#f2d400' : '#41d64a'
+  return { height, color }
+}
 
 /** Vertical fader strip, dragged with a finger; 0 dB mark at the mixer's unity position. */
-export function MixerFader({ label, color, sub, value, muted, min = 0, onChange, onDragChange, testId }: MixerFaderProps): ReactElement {
+export function MixerFader({ label, color, sub, value, muted, min = 0, onChange, onDragChange, meter, testId }: MixerFaderProps): ReactElement {
+  const look = meter === undefined ? null : meterLook(meter)
   const ref = useRef<HTMLDivElement>(null)
   /** Pointer currently dragging this fader (capture can fail, e.g. for synthetic events: don't rely on it). */
   const active = useRef<number | null>(null)
@@ -91,6 +103,16 @@ export function MixerFader({ label, color, sub, value, muted, min = 0, onChange,
         <div className="absolute bottom-[14px] left-1/2 top-[14px] w-2 -translate-x-1/2 overflow-hidden rounded bg-muted">
           <div className="absolute inset-x-0 bottom-0 bg-primary" style={{ height: `${value * 100}%` }} />
         </div>
+        {look && (
+          <div className="absolute bottom-[14px] right-0 top-[14px] w-[4px] overflow-hidden rounded-sm bg-muted" aria-hidden>
+            <div
+              className="absolute inset-x-0 bottom-0 transition-[height] duration-100 ease-linear"
+              style={{ height: `${look.height * 100}%`, background: look.color }}
+              data-testid={testId ? `${testId}-meter` : undefined}
+              data-db={meter}
+            />
+          </div>
+        )}
         <div
           className="absolute left-2 right-2 h-[2px] bg-muted-foreground/50"
           style={{ bottom: `calc(${PAD}px + ${UNITY} * (100% - ${2 * PAD}px))` }}

@@ -53,6 +53,21 @@ export const setMixerLevelEndpoint = createEndpoint<MixerAuth & MixerLevelChange
   }
 })
 
+/** A "Mon retour" panel is open: keep the signal levels coming (called on open, then every 5 s). */
+export const watchMixerMetersEndpoint = createEndpoint<MixerAuth, { ok: true } | MixerError>({
+  method: 'post',
+  url: '/mixer/meters',
+  handler: async (req, res) => {
+    const access = await (await controller()).checkMixerAccess({ userId: req.body.userId, code: req.body.code })
+    if (access !== 'ok') {
+      res.status(403).json({ message: access === 'disabled' ? 'Retours désactivés' : 'Code incorrect', reason: access })
+      return
+    }
+    await (await controller()).watchMixerMeters()
+    res.status(200).json({ ok: true })
+  }
+})
+
 /** Admin only. */
 export const fetchMixerSettings = createEndpoint<{ userId: number }, MixerSettings | MixerError>({
   method: 'get',

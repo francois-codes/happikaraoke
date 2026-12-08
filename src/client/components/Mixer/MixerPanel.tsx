@@ -9,10 +9,11 @@ import {
   saveMixerCode,
   saveMixerGroups
 } from '@/lib/mixerLocal'
-import { fetchMixerState, setMixerLevelEndpoint } from '@shared/endpoints/mixer'
-import { mixerLevelChanged, mixerStateChanged } from '@shared/messages/mixer'
+import { fetchMixerState, setMixerLevelEndpoint, watchMixerMetersEndpoint } from '@shared/endpoints/mixer'
+import { mixerLevelChanged, mixerMetersChanged, mixerStateChanged } from '@shared/messages/mixer'
+import { METER_FLOOR_DB, XR18_SOURCE_IDS } from '@shared/lib/mixer/driver'
 import { GROUP_MIN, UNITY_POSITIONS, applyGroupMove, type MixerGroup } from '@shared/lib/mixer/groups'
-import type { MixerAuth, MixerFaderKey, MixerState } from '@shared/types/mixer'
+import type { MixerAuth, MixerFaderKey, MixerMeters, MixerState } from '@shared/types/mixer'
 import { AxiosError } from 'axios'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { MixerCodePrompt } from './MixerCodePrompt'
@@ -33,6 +34,9 @@ function errorReason(error: unknown): string | undefined {
 function isMixerState(value: unknown): value is MixerState {
   return typeof value === 'object' && value !== null && 'sources' in value && 'buses' in value
 }
+
+/** How often an open panel tells the server it still wants the signal levels. */
+const METERS_WATCH_EVERY_MS = 5000
 
 function adminId(): number | undefined {
   const id = Number(window.localStorage.getItem('userId'))
@@ -56,6 +60,7 @@ export function MixerPanel(): ReactElement | null {
   const [groupPos, setGroupPos] = useState<number[]>(UNITY_POSITIONS)
   const [editing, setEditing] = useState(false)
   const [notice, setNotice] = useState('')
+  const [meters, setMeters] = useState<MixerMeters | null>(null)
   const dragging = useRef(new Set<string>())
   const pending = useRef(new Map<MixerFaderKey, number>())
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -123,6 +128,38 @@ export function MixerPanel(): ReactElement | null {
       return { ...s, sends: { ...s.sends, [change.bus]: { ...s.sends[change.bus], [change.key]: change.value } } }
     })
   }, [bus])
+
+  // signal levels: only while the panel is open and unlocked
+  useEffect(() => {
+    if (!mixerOpen || access !== 'ok') return
+    const watch = (): void => {
+      watchMixerMetersEndpoint.call(auth()).catch(() => {
+        /* meters are a bonus: faders keep working without them */
+      })
+    }
+    watch()
+    const id = setInterval(watch, METERS_WATCH_EVERY_MS)
+    return () => {
+      clearInterval(id)
+      setMeters(null)
+    }
+  }, [mixerOpen, access, auth])
+
+  mixerMetersChanged.client.useMessage(
+    socket,
+    (next) => {
+      if (mixerOpen && access === 'ok') setMeters(next)
+    },
+    [mixerOpen, access]
+  )
+
+  const sourceMeter = (id: string): number | undefined => {
+    if (!meters) return undefined
+    const i = XR18_SOURCE_IDS.indexOf(id)
+    return i < 0 ? undefined : (meters.sources[i] ?? METER_FLOOR_DB)
+  }
+  const groupMeter = (ids: string[]): number | undefined =>
+    meters ? ids.reduce((m, id) => Math.max(m, sourceMeter(id) ?? METER_FLOOR_DB), METER_FLOOR_DB) : undefined
 
   const offeredBus = state?.buses.find((b) => b.n === bus) ?? null
   const sources = useMemo(() => (state ? state.sources.filter((s) => showAll || isVisibleSource(s)) : []), [state, showAll])
@@ -289,6 +326,7 @@ export function MixerPanel(): ReactElement | null {
                 value={state.busLevels[bus] ?? 0}
                 onChange={(v) => setLevel('master', v)}
                 onDragChange={drag('master')}
+                meter={meters ? (meters.buses[bus - 1] ?? METER_FLOOR_DB) : undefined}
                 testId="mixer-master"
               />
               {groups.map((g, i) => (
@@ -300,6 +338,7 @@ export function MixerPanel(): ReactElement | null {
                   value={groupPos[i]}
                   min={GROUP_MIN}
                   onChange={(v) => moveGroup(i, v)}
+                  meter={groupMeter(g.ids)}
                   testId={`mixer-group-${i}`}
                 />
               ))}
@@ -333,6 +372,7 @@ export function MixerPanel(): ReactElement | null {
                     value={state.sends[bus]?.[s.id] ?? 0}
                     onChange={(v) => setLevel(s.id, v)}
                     onDragChange={drag(s.id)}
+                    meter={sourceMeter(s.id)}
                     testId={`mixer-source-${s.id}`}
                   />
                 )

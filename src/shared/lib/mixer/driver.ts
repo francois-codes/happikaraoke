@@ -1,4 +1,4 @@
-import type { MixerBus, MixerConnection, MixerFaderKey, MixerLevelChange, MixerSource } from '@shared/types/mixer'
+import type { MixerBus, MixerConnection, MixerFaderKey, MixerLevelChange, MixerMeters, MixerSource } from '@shared/types/mixer'
 
 /** Everything the mixer told us, for all its aux buses. */
 export interface MixerSnapshot {
@@ -12,7 +12,7 @@ export interface MixerSnapshot {
   busLevels: Record<number, number>
 }
 
-export type MixerDriverEvent = { kind: 'level'; change: MixerLevelChange } | { kind: 'state' }
+export type MixerDriverEvent = { kind: 'level'; change: MixerLevelChange } | { kind: 'state' } | { kind: 'meters'; meters: MixerMeters }
 
 /**
  * Talks to one mixer. Implemented server-side (UDP) in src/server/mixer and injected at startup with
@@ -25,6 +25,8 @@ export interface MixerDriver {
   snapshot(): MixerSnapshot
   setLevel(bus: number, key: MixerFaderKey, value: number): void
   onEvent(listener: (event: MixerDriverEvent) => void): void
+  /** Asks the mixer for signal levels (only while someone looks at them: it is a lot of traffic). */
+  setMetersWanted(wanted: boolean): void
 }
 
 /** Source ids of an XR18, in mixer order. */
@@ -37,3 +39,6 @@ export const XR18_SOURCE_IDS: string[] = [
   'fx4'
 ]
 export const XR18_BUS_COUNT = 6
+
+/** Silence, in dB. */
+export const METER_FLOOR_DB = -90

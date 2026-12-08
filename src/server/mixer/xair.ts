@@ -1,10 +1,28 @@
 import dgram from 'node:dgram'
 import { networkInterfaces } from 'node:os'
 import type { MixerDriver, MixerDriverEvent, MixerSnapshot } from '@shared/lib/mixer/driver'
-import { XR18_BUS_COUNT, XR18_SOURCE_IDS } from '@shared/lib/mixer/driver'
-import { decodeOsc, encodeOsc, oscFloat, type OscMessage } from '@shared/lib/mixer/osc'
+import { METER_FLOOR_DB, XR18_BUS_COUNT, XR18_SOURCE_IDS } from '@shared/lib/mixer/driver'
+import { decodeOsc, encodeOsc, oscFloat, oscString, type OscArg, type OscMessage } from '@shared/lib/mixer/osc'
 import { clampFader } from '@shared/lib/mixer/faderLaw'
-import type { MixerBus, MixerConnection, MixerFaderKey, MixerSource } from '@shared/types/mixer'
+import type { MixerBus, MixerConnection, MixerFaderKey, MixerMeters, MixerSource } from '@shared/types/mixer'
+
+/**
+ * /meters/1 on an X Air: 40 levels = 16 channels, 5 stereo returns (aux, fx1…fx4, L then R), 6 aux buses,
+ * 4 FX sends, main L/R, monitor L/R. Each is a little-endian int16 in 1/256 dB, after an int32 count.
+ */
+const METERS_PATH = '/meters/1'
+const METER_BUS_OFFSET = 26
+
+export function decodeXAirMeters(blob: Buffer): MixerMeters | null {
+  if (blob.length < 4) return null
+  const count = Math.min(blob.readInt32LE(0), Math.floor((blob.length - 4) / 2))
+  if (count < METER_BUS_OFFSET + XR18_BUS_COUNT) return null
+  const db = (i: number): number => Math.max(METER_FLOOR_DB, Math.round(blob.readInt16LE(4 + i * 2) / 256))
+  const sources = Array.from({ length: 16 }, (_, i) => db(i))
+  for (let r = 0; r < 5; r++) sources.push(Math.max(db(16 + r * 2), db(17 + r * 2)))
+  const buses = Array.from({ length: XR18_BUS_COUNT }, (_, i) => db(METER_BUS_OFFSET + i))
+  return { sources, buses }
+}
 
 /** X Air colour index (0-7, 8-15 = same colours inverted) -> CSS colour. */
 const COLORS = ['#6b7280', '#e5383b', '#41d64a', '#f2d400', '#3d7fe0', '#e0508f', '#22c3d6', '#ffffff']
@@ -177,6 +195,10 @@ export class XAirDriver implements MixerDriver {
     if (this.target) this.sendTo(this.target.address, this.target.port, path, value)
   }
 
+  private sendArgs(path: string, args: OscArg[]): void {
+    if (this.socket && this.target) this.socket.send(encodeOsc(path, args), this.target.port, this.target.address, () => {})
+  }
+
   private discover(): void {
     if (this.target) {
       this.send('/xinfo')
@@ -203,10 +225,23 @@ export class XAirDriver implements MixerDriver {
       this.lastKeepAlive = now
       this.send('/xremote')
       this.send('/xinfo')
+      if (this.metersWanted) this.requestMeters()
     }
   }
 
   private lastKeepAlive = 0
+  private metersWanted = false
+
+  setMetersWanted(wanted: boolean): void {
+    if (wanted === this.metersWanted) return
+    this.metersWanted = wanted
+    // the mixer stops sending by itself 10 s after the last request: nothing to cancel
+    if (wanted) this.requestMeters()
+  }
+
+  private requestMeters(): void {
+    if (this.connection === 'connected') this.sendArgs('/meters', [oscString(METERS_PATH)])
+  }
 
   /** Asks the mixer for every value we show, a few packets at a time. */
   private queryAll(): void {
@@ -237,6 +272,13 @@ export class XAirDriver implements MixerDriver {
     if (this.connection === 'lost') {
       this.setConnection('connected')
       this.queryAll()
+      if (this.metersWanted) this.requestMeters()
+    }
+    if (msg.address === METERS_PATH) {
+      const blob = msg.args[0]
+      const meters = blob?.type === 'b' ? decodeXAirMeters(blob.value) : null
+      if (meters && this.metersWanted) this.emit({ kind: 'meters', meters })
+      return
     }
     this.onValue(msg)
   }
@@ -253,6 +295,7 @@ export class XAirDriver implements MixerDriver {
       this.send('/xremote')
       this.setConnection('connected')
       this.queryAll()
+      if (this.metersWanted) this.requestMeters()
     }
   }
 

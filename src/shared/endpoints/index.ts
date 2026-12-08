@@ -6,7 +6,7 @@ import { changeSong, getCSVData, getSong, getSongsList, setTranspo } from './son
 import { fetchUser, joinSession, loginUser } from './user'
 import { fetchGridEditorStatus, importUltimateGuitar } from './gridEditor'
 import { getCoverImage, setCover } from './cover'
-import { fetchMixerSettings, fetchMixerState, fetchMixerStatus, setMixerLevelEndpoint, updateMixerSettingsEndpoint } from './mixer'
+import { fetchMixerSettings, fetchMixerState, fetchMixerStatus, setMixerLevelEndpoint, updateMixerSettingsEndpoint, watchMixerMetersEndpoint } from './mixer'
 import { fetchGridFlags, flagSong, setGridFlagNoteEndpoint, undoFlagSong, unflagSong } from './gridFlags'
 import {
   cancelSoireeEndpoint,
@@ -72,5 +72,6 @@ export const endpoints = [
   fetchMixerState,
   setMixerLevelEndpoint,
   fetchMixerSettings,
-  updateMixerSettingsEndpoint
+  updateMixerSettingsEndpoint,
+  watchMixerMetersEndpoint
 ]
