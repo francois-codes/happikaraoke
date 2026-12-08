@@ -37,6 +37,10 @@ interface Store {
   structureBar: boolean
   /** Guests only: "chanteur" (lyrics only, default) or "musicien" (per device, persisted). */
   guestRole: GuestRole
+  /** "Mon retour": switched on by the admin (the 🎧 button exists only then). */
+  mixerEnabled: boolean
+  /** "Mon retour" panel open beside the grid on this device. */
+  mixerOpen: boolean
 }
 
 const initialStore: Store = {
@@ -58,7 +62,9 @@ const initialStore: Store = {
   debugScrollAnchors: readDebugScrollAnchorsEnabled(),
   cover: null,
   structureBar: readStructureBarEnabled(),
-  guestRole: readGuestRole()
+  guestRole: readGuestRole(),
+  mixerEnabled: false,
+  mixerOpen: false
 }
 
 const StoreContext = createContext<Store>(initialStore)

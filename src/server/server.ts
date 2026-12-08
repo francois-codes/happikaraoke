@@ -9,6 +9,8 @@ import { config } from '@shared/config'
 import { watchForChanges } from '@shared/lib/data/watcher'
 import { initializeConfig } from '@shared/lib/data/init'
 import { join } from 'path'
+import { setMixerDriver } from '@shared/lib/mixer/controller'
+import { XAirDriver } from './mixer/xair'
 
 export async function startServer() {
   // this initializes the app config by pulling the song_folder value from the db
@@ -29,6 +31,9 @@ export async function startServer() {
     ab.abort()
     watchForChanges(ab.signal)
   })
+
+  // "Mon retour": the mixer driver (UDP/OSC) lives in the server only; it starts if the admin enabled it
+  void setMixerDriver(new XAirDriver({ port: Number(process.env.MIXER_PORT) || undefined }))
 
   // setting up body parser middleware to use json request body
   app.use(bodyParser.json())

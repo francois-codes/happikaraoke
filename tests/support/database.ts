@@ -15,5 +15,6 @@ sqlite.exec(`
   CREATE TABLE queue (id INTEGER PRIMARY KEY, song TEXT NOT NULL, "order" INTEGER NOT NULL,
     userId INTEGER REFERENCES user(id), sessionId INTEGER NOT NULL REFERENCES session(id),
     UNIQUE("order", sessionId));
+  CREATE TABLE config (id INTEGER PRIMARY KEY, key TEXT, value TEXT);
 `)
 export const db = drizzle(sqlite, { schema })

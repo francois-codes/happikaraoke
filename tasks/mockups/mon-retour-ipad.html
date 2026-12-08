@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette Mon retour (XR18)</title>
+<meta name="claude:search" content="Prototype cliquable sur iPad en paysage d'un écran « Mon retour » pour une appli de karaoké live : depuis la grille d'accords, le musicien ouvre son retour, règle ses voies et ses quatre groupes avec des faders verticaux, puis revient à la grille. Proche d'une appli de mix de retours personnels pour table de mixage numérique.">
+<style>
+  /* VOICE: atelier de maquette, sobre ; IDEA: un iPad posé sur un pupitre ; PICTURE: l'iPad lui-même, cliquable ;
+     COLOUR: page claire, écran sombre de scène, turquoise de l'appli ; TYPE: system ; LAYOUT: parcours en haut, iPad, explications. */
+  :root { color-scheme: light; --page: #e9ecef; --panel: #fff; --ink: #1d232b; --muted: #66707c; --line: #d4d9df; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px max(3vw, 12px) 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 14px; max-width: 860px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+  .flow button { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+  .flow button.on { background: #1d232b; color: #fff; border-color: #1d232b; font-weight: 600; }
+  .flow .arr { color: var(--muted); }
+  .flow .sp { flex: 1; }
+  .mode { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  .mode button { border: 0; border-radius: 0; }
+  .mode button.on { background: #8ab9b9; color: #fff; }
+  .admin-sw { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; }
+  .admin-sw .tg { width: 46px; height: 28px; border-radius: 14px; background: #c9cfd5; position: relative; border: 0; cursor: pointer; }
+  .admin-sw .tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: left .15s; }
+  .admin-sw .tg.on { background: #8ab9b9; }
+  .admin-sw .tg.on::after { left: 21px; }
+  .off-banner { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c1917; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 16px; font-size: 14px; color: var(--mut); }
+  .hint { min-height: 24px; margin: 0 0 10px; font-size: 14px; }
+  .hint b { background: #fff3c4; padding: 1px 6px; border-radius: 4px; }
+  .stage { position: relative; }
+  .bezel { position: absolute; left: 0; top: 0; width: 1220px; height: 860px; padding: 20px; border-radius: 38px; background: #1b1b1d; transform-origin: 0 0; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 18px; }
+  .note { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .note h3 { margin: 0 0 6px; font-size: 15px; }
+  .note ul { margin: 0; padding-left: 18px; color: #3b444f; font-size: 14px; }
+
+  /* ---- Écran de l'iPad (1180 × 820), thème sombre de scène ---- */
+  .ipad { position: relative; width: 1180px; height: 820px; overflow: hidden; border-radius: 18px; background: #0c0a09; color: #fafaf9;
+          --mut: #a8a29e; --card: #1c1917; --bd: #2e2a27; --pri: #8ab9b9; --track: #2b3436; --ok: #2fb67c; --danger: #e5383b;
+          font: 15px/1.35 -apple-system, system-ui, sans-serif; user-select: none; }
+  .ipad button { font: inherit; color: inherit; cursor: pointer; }
+  .tb { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--bd); }
+  .tb .t { font-weight: 700; font-size: 17px; }
+  .tb .sp { flex: 1; }
+  .ib { height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--bd); background: var(--card); display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .ib.pri { background: var(--pri); border-color: var(--pri); color: #0c0a09; }
+  .ib.pulse { animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(138,185,185,.7) } 50% { box-shadow: 0 0 0 8px rgba(138,185,185,0) } }
+  @media (prefers-reduced-motion: reduce) { .ib.pulse, .sheet.in { animation: none } }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+
+  /* Grille */
+  .grille { position: absolute; inset: 0; }
+  .song { padding: 22px 40px; columns: 2; column-gap: 60px; height: calc(100% - 56px); }
+  .sec { break-inside: avoid; margin-bottom: 18px; }
+  .sec .lab { display: inline-block; font-weight: 700; font-size: 15px; padding: 3px 7px; border-radius: 4px; margin-bottom: 6px; }
+  .bars { font: 600 22px/40px Menlo, "SF Mono", monospace; white-space: pre; }
+  .bars i { font-style: normal; background: #3e5660; padding: 0 4px; border-radius: 3px; }
+  .bars s { text-decoration: none; color: #7fb3ff; }
+
+  /* Panneau Mon retour */
+  .sheet { position: absolute; top: 0; bottom: 0; right: 0; background: #0c0a09; display: flex; flex-direction: column; border-left: 1px solid var(--bd); box-shadow: -12px 0 30px rgba(0,0,0,.5); }
+  .sheet.in { animation: slide .25s ease-out; }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
+  .chip { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--bd); background: var(--card); display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+  .stat { font-size: 13px; color: var(--mut); display: inline-flex; gap: 6px; align-items: center; }
+  .stat .led { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .filt { display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--bd); overflow-x: auto; flex: none; }
+  .filt button { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--bd); background: transparent; display: inline-flex; gap: 6px; align-items: center; font-size: 14px; flex: none; }
+  .filt button.on { background: var(--pri); color: #0c0a09; border-color: var(--pri); font-weight: 700; }
+  .body { flex: 1; display: flex; min-height: 0; }
+  .fixed { display: flex; background: var(--card); border-right: 1px solid var(--bd); flex: none; }
+  .scrollx { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; }
+  .strip { width: 68px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 10px; border-right: 1px solid var(--bd); }
+  .strip .nm { width: 100%; font-size: 12px; font-weight: 800; color: #111; text-align: center; padding: 4px 2px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip .gt { font-size: 10px; color: var(--mut); height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .strip .db { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--mut); white-space: nowrap; }
+  .strip.muted { opacity: .45; }
+  .strip .kind { font-size: 10px; color: var(--mut); letter-spacing: .02em; }
+  .vf { position: relative; width: 52px; flex: 1; touch-action: none; cursor: ns-resize; }
+  .vf .tr { position: absolute; left: 50%; top: 12px; bottom: 12px; width: 8px; margin-left: -4px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .vf .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--pri); }
+  .vf .u { position: absolute; left: 8px; right: 8px; height: 2px; background: var(--mut); opacity: .45; }
+  .vf .th { position: absolute; left: 50%; width: 44px; height: 24px; margin: -12px 0 0 -22px; border-radius: 5px; background: #f1f1f1; border: 1px solid #888; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+  .vf .th::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 2px; margin-top: -1px; background: #222; }
+  .vm { position: absolute; right: 0; top: 12px; bottom: 12px; width: 5px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .vm i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, var(--ok) 0 60%, #f2b705 60% 85%, var(--danger) 85%); background-size: 100% 420px; background-position: bottom; }
+  .zones { display: flex; flex: none; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--mut); border-bottom: 1px solid var(--bd); }
+  .zones span { padding: 6px 10px; }
+  .zones .zg { width: 340px; background: var(--card); color: #fafaf9; }
+  .divider { width: 20px; flex: none; background: repeating-linear-gradient(45deg, #000 0 6px, #191d1f 6px 12px); border-left: 2px solid var(--pri); border-right: 2px solid var(--pri); }
+  .zones .zd { width: 20px; padding: 0; background: var(--pri); }
+  .fixed .strip { border-right-color: #3a3533; }
+
+  /* Fenêtres par-dessus */
+  .veil { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; }
+  .modal { width: 760px; max-height: 720px; display: flex; flex-direction: column; background: #151312; border: 1px solid var(--bd); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .modal .tb { flex: none; }
+  .gtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 14px 16px 0; }
+  .gtabs button { height: 44px; border-radius: 10px; border: 1px solid var(--bd); background: var(--card); font-weight: 700; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+  .gtabs button.on { border-color: var(--gc); box-shadow: inset 0 -4px 0 var(--gc); }
+  .field { margin: 12px 16px 4px; height: 44px; border-radius: 10px; border: 1px solid var(--bd); background: var(--card); color: #fafaf9; font: 600 16px/1 -apple-system, system-ui, sans-serif; padding: 0 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 10px 16px 16px; overflow-y: auto; }
+  .tile { height: 62px; border-radius: 10px; border: 1px solid var(--bd); background: var(--card); text-align: left; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile .n { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .tile .o { font-size: 11px; color: var(--mut); }
+  .tile.in { border-color: var(--gc); background: color-mix(in srgb, var(--gc) 22%, var(--card)); }
+  .tile.in .o { color: #fafaf9; }
+  .mfoot { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--bd); color: var(--mut); font-size: 14px; }
+  .codebox { width: 400px; background: #151312; border: 1px solid var(--bd); border-radius: 18px; padding: 22px 26px 24px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .codebox h2 { margin: 0 0 4px; font-size: 20px; }
+  .codebox p { margin: 0; color: var(--mut); font-size: 14px; }
+  .digits { display: flex; justify-content: center; gap: 12px; margin: 18px 0 8px; }
+  .digits span { width: 58px; height: 68px; border-radius: 12px; border: 2px solid var(--bd); display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+  .digits span.f { border-color: var(--pri); }
+  .digits.bad span { border-color: var(--danger); animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
+  .err { height: 20px; color: var(--danger) !important; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+  .keys button { height: 58px; border-radius: 14px; border: 1px solid var(--bd); background: var(--card); font-size: 24px; font-weight: 700; }
+  .keys button.cancel { font-size: 15px; font-weight: 600; color: var(--mut); }
+  .codeinfo { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .codeinfo b { letter-spacing: .12em; }
+  .codeinfo button { font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: #f6f7f9; cursor: pointer; }
+  .pop { position: absolute; width: 300px; background: #151312; border: 1px solid var(--bd); border-radius: 14px; padding: 8px; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+  .pop button { width: 100%; height: 48px; border: 0; border-radius: 10px; background: transparent; display: flex; align-items: center; gap: 10px; padding: 0 10px; text-align: left; }
+  .pop button.on { background: var(--card); }
+  .pop .w { margin-left: auto; font-size: 12px; color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mon retour sur iPad (paysage)</h1>
+  <p class="intro">Prototype cliquable : tout se passe dans l'iPad ci-dessous, comme en vrai. On part de la grille, on ouvre son retour à côté, on règle ses groupes, on revient à la grille. L'interrupteur « admin » en haut simule ton réglage.
+  Les faders bougent (glisser vers le haut ou le bas) ; noms et couleurs repris de ta table, vu-mètres simulés.</p>
+  <div class="flow" id="flow"></div>
+  <p class="hint" id="hint"></p>
+  <div class="stage" id="stage"><div class="bezel" id="bezel"><div class="ipad" id="ipad"></div></div></div>
+  <div class="notes">
+    <div class="note"><h3>Comment on passe d'un écran à l'autre</h3><ul>
+      <li><b>Grille → Mon retour</b> : bouton 🎧 en haut à droite de la grille (rôle Musicien, retours activés par toi).</li>
+      <li><b>La première fois</b> sur un iPad : le code. Il reste le même d'une session à l'autre tant que tu ne cliques pas « Nouveau code », et l'iPad le retient.</li>
+      <li><b>Mon retour → Grille</b> : « ‹ Grille », ou retoucher 🎧. Le réglage est déjà envoyé à la table, rien à enregistrer.</li>
+      <li><b>Mon retour → Mes groupes</b> : bouton « Groupes » en haut. Une fenêtre s'ouvre par-dessus.</li>
+      <li><b>Mes groupes → Mon retour</b> : « Terminé ». Les faders de groupe tiennent compte du changement tout de suite.</li></ul></div>
+    <div class="note"><h3>Deux moments différents</h3><ul>
+      <li><b>Mes groupes</b> = la préparation : on range les voies dans 4 groupes, en général une fois à la balance. Rien ne bouge dans le son.</li>
+      <li><b>Mon retour</b> = le réglage pendant le concert : faders des groupes à gauche (toujours visibles), voies à droite.</li>
+      <li>Le fader d'un groupe monte ou baisse toutes ses voies du même nombre de dB.</li></ul></div>
+    <div class="note"><h3>Décidé</h3><ul>
+      <li><b>À côté de la grille</b> : la grille reste visible à gauche et continue de suivre le scroll ; on fait défiler les voies.</li>
+      <li><b>Groupes et voies bien séparés</b> : bandeau « MES GROUPES » / « VOIES » et une bande turquoise entre les deux.</li>
+      <li><b>Rien sans ton accord</b> : tant que tu n'as pas activé les retours côté admin, aucun bouton 🎧 nulle part. Si tu les coupes pendant le concert, les panneaux ouverts se ferment avec un message.</li></ul></div>
+  </div>
+</div>
+
+<script>
+{
+const SOURCES = [
+  { id: 'ch01', nm: 'basse', col: '#3d7fe0' }, { id: 'ch02', nm: 'piano', col: '#e5383b' },
+  { id: 'ch04', nm: 'ch Louis', col: '#e5383b' }, { id: 'ch05', nm: 'ch 1', col: '#e5383b' },
+  { id: 'ch06', nm: 'ch2', col: '#e5383b' }, { id: 'ch07', nm: 'ch3', col: '#e5383b' },
+  { id: 'ch08', nm: 'violon', col: '#ffffff' }, { id: 'ch14', nm: 'Charley', col: '#f2d400', muted: true },
+  { id: 'ch15', nm: 'OH-L', col: '#f2d400' }, { id: 'ch16', nm: 'OH-R', col: '#f2d400' },
+  { id: 'aux', nm: 'Aux', col: '#e5383b' }, { id: 'fx1', nm: 'FX 1', col: '#41d64a' },
+  { id: 'fx2', nm: 'FX 2', col: '#41d64a' }, { id: 'fx3', nm: 'FX 3', col: '#41d64a' }, { id: 'fx4', nm: 'FX 4', col: '#41d64a' }
+]
+const BUSES = [
+  { n: 1, nm: 'Louis', col: '#22c3d6', who: 'Cet iPad' }, { n: 2, nm: 'Lead', col: '#e5383b', who: 'Libre' },
+  { n: 3, nm: 'Elec', col: '#41d64a', who: '1 autre iPad' }, { n: 4, nm: 'bass', col: '#e0508f', who: 'Libre' },
+  { n: 5, nm: 'drum', col: '#f2d400', who: '1 autre iPad' }, { n: 6, nm: 'Thib', col: '#3d7fe0', who: 'Libre' }
+]
+const PRESET = {
+  1: { ch02: .78, ch04: .8, ch01: .55, ch05: .5, ch06: .45, ch07: .45, ch08: .45, ch15: .45, ch16: .45, aux: .4, fx1: .45 },
+  2: { ch04: .7, ch02: .6, ch01: .5, ch15: .4, ch16: .4, fx1: .3 }, 3: { ch04: .65, ch02: .55, ch01: .6, ch15: .55, ch16: .55 },
+  4: { ch01: .8, ch15: .7, ch16: .7, ch02: .5, ch04: .55 }, 5: { ch01: .75, ch02: .6, ch04: .65, ch15: .45, ch16: .45 },
+  6: { ch04: .6, ch02: .6, ch01: .55, ch08: .75 }
+}
+const GCOL = ['#22c3d6', '#f2b705', '#e0508f', '#41d64a']
+const DEFAULT_G = [
+  { nm: 'Voix', ids: ['ch04', 'ch05', 'ch06', 'ch07'] }, { nm: 'Rythmique', ids: ['ch01', 'ch14', 'ch15', 'ch16'] },
+  { nm: 'Instruments', ids: ['ch02', 'ch08', 'aux'] }, { nm: 'Effets', ids: ['fx1', 'fx2', 'fx3', 'fx4'] }
+]
+const UNITY = .75
+const levels = {}, masters = {}, groups = {}, gpos = {}
+for (const b of BUSES) {
+  levels[b.n] = {}; for (const s of SOURCES) levels[b.n][s.id] = PRESET[b.n][s.id] ?? 0
+  masters[b.n] = UNITY; groups[b.n] = DEFAULT_G.map(g => ({ nm: g.nm, ids: [...g.ids] })); gpos[b.n] = [UNITY, UNITY, UNITY, UNITY]
+}
+let enabled = true, code = '4721', codeOk = false, typed = '', bad = false
+let screen = 'grille', mode = 'cote', bus = 1, filt = -1, editG = 0, picker = false, anim = false
+
+// Loi de fader X32 / X Air : position 0..1 <-> dB
+const toDb = f => f <= 0 ? -Infinity : f >= .5 ? f * 40 - 30 : f >= .25 ? f * 80 - 50 : f >= .0625 ? f * 160 - 70 : f * 480 - 90
+const fromDb = d => d >= -10 ? (d + 30) / 40 : d >= -30 ? (d + 50) / 80 : d >= -60 ? (d + 70) / 160 : Math.max(0, (d + 90) / 480)
+const fmt = f => { const d = toDb(f); return d === -Infinity ? '−∞' : (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(1) }
+const G = () => groups[bus]
+const groupOf = id => G().findIndex(g => g.ids.includes(id))
+const curBus = () => BUSES.find(b => b.n === bus)
+
+function getLevel(k) { return k === 'master' ? masters[bus] : k[0] === 'g' ? gpos[bus][+k.slice(1)] : levels[bus][k] }
+function setLevel(k, f) {
+  f = Math.min(1, Math.max(0, f))
+  if (k === 'master') { masters[bus] = f; return }
+  if (k[0] === 'g') {
+    const i = +k.slice(1); f = Math.max(fromDb(-30), f)
+    const d = toDb(f) - toDb(gpos[bus][i]); gpos[bus][i] = f
+    for (const id of G()[i].ids) {
+      const l = levels[bus][id]; if (l <= 0) continue
+      const nd = Math.min(10, toDb(l) + d); levels[bus][id] = nd < -89 ? 0 : fromDb(nd)
+    }
+    return
+  }
+  levels[bus][k] = f
+}
+
+function fader(k) {
+  const f = getLevel(k)
+  return `<div class="vf" data-k="${k}"><div class="tr"><div class="fill" style="height:${f * 100}%"></div></div>
+    <div class="u" style="bottom:calc(12px + ${UNITY} * (100% - 24px))"></div><div class="vm"><i data-vm="${k}"></i></div>
+    <div class="th" style="top:calc(12px + ${1 - f} * (100% - 24px))"></div></div>`
+}
+
+function grilleHTML() {
+  const sec = (lab, col, rows) => `<div class="sec"><span class="lab" style="background:${col}33">${lab}</span>${rows.map(r =>
+    `<div class="bars">${r.replace(/\|/g, '<s>|</s>').replace(/\b([A-G][#b]?m?7?)\b/g, '<i>$1</i>')}</div>`).join('')}</div>`
+  return `<div class="grille"><div class="tb"><span class="t">Exemple de grille</span><span class="stat">Tonalité Am · 4/4</span><span class="sp"></span>
+    <button class="ib">♯ Transposer</button><button class="ib">⚙︎</button>
+    ${enabled ? `<button class="ib ${screen === 'grille' ? 'pri pulse' : ''}" data-go="${screen === 'grille' ? 'retour' : 'grille'}">🎧 Mon retour</button>` : ''}</div>
+    <div class="song">${sec('Intro', '#8a8f98', ['| Am | F | C | G |', '| Am | F | C | E7 |'])}
+    ${sec('Couplet 1', '#1e88e5', ['| Am | Am | F | F |', '| C | C | G | G |', '| Am | Am | F | F |', '| C | G | E7 | E7 |'])}
+    ${sec('Refrain', '#e5383b', ['| F | G | C | Am |', '| F | G | C | C |', '| F | G | Am | F |', '| Dm | E7 | Am | Am |'])}
+    ${sec('Solo', '#f2b705', ['| Am | F | C | G |', '| Am | F | E7 | E7 |'])}
+    ${sec('Couplet 2', '#1e88e5', ['| Am | Am | F | F |', '| C | C | G | G |'])}</div></div>`
+}
+
+function strip(k, nm, col, sub, extra = '') {
+  return `<div class="strip ${extra}"><div class="nm" style="background:${col}">${nm}</div><div class="gt">${sub}</div>${fader(k)}<div class="db">${fmt(getLevel(k))} dB</div></div>`
+}
+
+function retourHTML() {
+  const b = curBus(), full = mode === 'plein'
+  const list = filt < 0 ? SOURCES : SOURCES.filter(s => G()[filt].ids.includes(s.id))
+  let fixed = strip('master', b.nm, b.col, 'Général')
+  G().forEach((g, i) => { fixed += strip('g' + i, g.nm, GCOL[i], `Groupe · ${g.ids.length}`) })
+  const srcs = list.map(s => { const gi = groupOf(s.id)
+    return strip(s.id, s.nm, s.col, s.muted ? 'coupée table' : gi >= 0 ? `<span class="dot" style="background:${GCOL[gi]};width:7px;height:7px"></span> ${G()[gi].nm}` : '', s.muted ? 'muted' : '') }).join('')
+  return `<div class="sheet ${anim ? 'in' : ''}" style="left:${full ? 0 : 520}px">
+    <div class="tb"><button class="ib" data-go="grille">‹ Grille</button><span class="t">🎧 Mon retour</span>
+      <button class="chip" data-pick><span class="dot" style="background:${b.col}"></span>${b.n} · ${b.nm} ▾</button>
+      ${full ? '<span class="stat"><span class="led"></span>XR18 connectée</span>' : ''}<span class="sp"></span>
+      <button class="ib ${screen === 'retour' ? 'pulse' : ''}" data-go="groupes">✎ Groupes</button></div>
+    <div class="filt"><button data-filt="-1" class="${filt < 0 ? 'on' : ''}">Tout</button>${G().map((g, i) =>
+      `<button data-filt="${i}" class="${filt === i ? 'on' : ''}"><span class="dot" style="background:${GCOL[i]}"></span>${g.nm}</button>`).join('')}</div>
+    <div class="zones"><span class="zg">MES GROUPES</span><span class="zd"></span><span>VOIES${filt >= 0 ? ' · ' + G()[filt].nm : ''} →</span></div>
+    <div class="body"><div class="fixed">${fixed}</div><div class="divider"></div><div class="scrollx">${srcs}</div></div></div>`
+}
+
+function groupesHTML() {
+  const g = G()[editG]
+  return `<div class="veil"><div class="modal"><div class="tb"><span class="t">Mes groupes</span><span class="stat">Retour ${bus} · ${curBus().nm} · sur cet iPad</span>
+    <span class="sp"></span><button class="ib pri pulse" data-go="retour">Terminé</button></div>
+    <div class="gtabs">${G().map((x, i) => `<button data-eg="${i}" class="${i === editG ? 'on' : ''}" style="--gc:${GCOL[i]}"><span class="dot" style="background:${GCOL[i]}"></span>${x.nm}</button>`).join('')}</div>
+    <input class="field" value="${g.nm}" aria-label="Nom du groupe" data-rename>
+    <div class="tiles">${SOURCES.map(s => { const o = groupOf(s.id), inG = o === editG
+      return `<button class="tile ${inG ? 'in' : ''}" style="--gc:${GCOL[editG]}" data-gm="${s.id}"><span class="n"><span class="dot" style="background:${s.col}"></span>${s.nm}</span>
+        <span class="o">${inG ? '✓ dans ' + g.nm : o >= 0 ? 'dans ' + G()[o].nm : 'aucun groupe'}</span></button>` }).join('')}</div>
+    <div class="mfoot"><span>Touche une voie pour la mettre dans « ${g.nm} » (ou l'en retirer).</span><span>${g.ids.length} voies</span></div></div></div>`
+}
+
+function codeHTML() {
+  return `<div class="veil"><div class="codebox"><h2>🎧 Code des retours</h2><p>Demande-le à Louis. Cet iPad s'en souviendra.</p>
+    <div class="digits ${bad ? 'bad' : ''}">${[0, 1, 2, 3].map(i => `<span class="${i < typed.length ? 'f' : ''}">${typed[i] ? '•' : ''}</span>`).join('')}</div>
+    <p class="err">${bad ? 'Ce n\'est pas le bon code.' : ''}</p>
+    <div class="keys">${['1','2','3','4','5','6','7','8','9','x','0','⌫'].map(k => k === 'x' ? '<button class="cancel" data-go="grille">Annuler</button>' : `<button data-key="${k}">${k}</button>`).join('')}</div></div></div>`
+}
+
+function pickerHTML() {
+  return `<div class="veil" data-pick style="background:transparent;display:block"><div class="pop" style="left:${mode === 'plein' ? 230 : 750}px;top:52px">${BUSES.map(b =>
+    `<button data-bus="${b.n}" class="${b.n === bus ? 'on' : ''}"><span class="dot" style="background:${b.col}"></span><b>${b.n} · ${b.nm}</b><span class="w">${b.n === bus ? 'Cet iPad' : b.who}</span></button>`).join('')}</div></div>`
+}
+
+const HINTS = {
+  code: 'La première fois sur cet iPad, il tape le code affiché chez toi (ici <b>' + code + '</b>). Ensuite l\'iPad le retient, même à la session suivante.',
+  grille: 'Le musicien lit sa grille. Pour régler son retour : <b>touche 🎧 Mon retour</b> (en haut à droite).',
+  retour: 'Il règle son retour : groupes à gauche, voies à droite. Pour ranger les voies dans ses groupes : <b>touche ✎ Groupes</b>. Pour revenir : <b>‹ Grille</b>.',
+  groupes: 'Il range les voies dans ses 4 groupes (choisis un groupe en haut, touche les voies). Pour revenir aux faders : <b>touche Terminé</b>.'
+}
+let offNote = ''
+function render() {
+  const ip = document.getElementById('ipad')
+  const sc = ip.querySelector('.scrollx')?.scrollLeft
+  if (!enabled) { screen = 'grille'; picker = false }
+  ip.innerHTML = grilleHTML() + (enabled ? '' : offNote) + (screen === 'code' ? codeHTML() : '') + (screen !== 'grille' && screen !== 'code' ? retourHTML() : '') + (screen === 'groupes' ? groupesHTML() : '') + (picker ? pickerHTML() : '')
+  if (sc) { const s = ip.querySelector('.scrollx'); if (s) s.scrollLeft = sc }
+  anim = false
+  const steps = [['grille', '1 · Grille'], ['code', 'Code (1re fois)'], ['retour', '2 · Mon retour'], ['groupes', '3 · Mes groupes']]
+  document.getElementById('flow').innerHTML = steps.map(([k, l], i) => (i ? '<span class="arr">→</span>' : '') +
+    `<button data-go="${k}" class="${screen === k ? 'on' : ''}">${l}</button>`).join('') +
+    `<span class="sp"></span><span class="admin-sw">Chez toi (admin) : retours musiciens <button class="tg ${enabled ? 'on' : ''}" data-admin aria-label="Retours musiciens"></button><b>${enabled ? 'activés' : 'désactivés'}</b><span class="codeinfo">Code <b>${code}</b><button data-newcode>Nouveau code</button></span></span>`
+  document.getElementById('hint').innerHTML = enabled ? (screen === 'code' ? HINTS.code.replace(/<b>\d{4}<\/b>/, '<b>' + code + '</b>') : HINTS[screen]) : 'Retours <b>désactivés</b> côté admin : les musiciens ne voient <b>aucun bouton 🎧</b>, l\'appli est exactement comme aujourd\'hui. Active-les avec l\'interrupteur ci-dessus.'
+}
+function go(k) {
+  if (k !== 'grille' && k !== 'code' && !codeOk) { typed = ''; bad = false; screen = 'code'; picker = false; render(); return } if (k !== screen && (k === 'retour' && screen === 'grille' || k === 'groupes')) anim = screen === 'grille'; screen = k; picker = false; render() }
+
+// Mise à l'échelle de l'iPad dans la page
+const stage = document.getElementById('stage'), bezel = document.getElementById('bezel')
+const fit = () => { const k = Math.min(1, stage.clientWidth / 1220); bezel.style.transform = `scale(${k})`; stage.style.height = 860 * k + 'px' }
+const ro = new ResizeObserver(fit); ro.observe(stage)
+
+// Faders : glisser verticalement
+let drag = null
+document.addEventListener('pointerdown', e => { const v = e.target.closest('.vf'); if (!v) return; drag = v.dataset.k; e.preventDefault(); move(e) })
+function move(e) {
+  if (!drag) return
+  const el = document.querySelector(`#ipad .vf[data-k="${drag}"]`); if (!el) return
+  const r = el.getBoundingClientRect(), pad = 12 * r.height / el.offsetHeight
+  setLevel(drag, 1 - (e.clientY - r.top - pad) / (r.height - 2 * pad)); render()
+}
+document.addEventListener('pointermove', move)
+document.addEventListener('pointerup', () => { drag = null })
+
+document.addEventListener('click', e => {
+  const t = e.target
+  const q = s => t.closest(s)
+  let el
+  if ((el = q('[data-go]'))) return go(el.dataset.go)
+  if ((el = q('[data-key]'))) {
+    const k = el.dataset.key; bad = false
+    typed = k === '⌫' ? typed.slice(0, -1) : (typed + k).slice(0, 4)
+    if (typed.length === 4) {
+      if (typed === code) { codeOk = true; typed = ''; screen = 'grille'; return go('retour') }
+      bad = true; typed = ''
+    }
+    render(); return
+  }
+  if ((el = q('[data-newcode]'))) { code = String(1000 + Math.floor(Math.random() * 9000)); codeOk = false; if (screen !== 'grille') screen = 'code'; typed = ''; bad = false; render(); return }
+  if ((el = q('[data-admin]'))) { enabled = !enabled; offNote = ''; if (!enabled && screen !== 'grille') offNote = '<div class="off-banner" style="z-index:5">🎧 Les retours ont été désactivés par Louis.</div>'; render(); if (offNote) setTimeout(() => { offNote = ''; render() }, 3000); return }
+  if ((el = q('[data-bus]'))) { bus = +el.dataset.bus; picker = false; render(); return }
+  if ((el = q('[data-pick]'))) { picker = !picker; render(); return }
+  if ((el = q('[data-filt]'))) { filt = +el.dataset.filt; render(); return }
+  if ((el = q('[data-eg]'))) { editG = +el.dataset.eg; render(); return }
+  if ((el = q('[data-gm]'))) {
+    const id = el.dataset.gm, o = groupOf(id)
+    if (o >= 0) G()[o].ids = G()[o].ids.filter(x => x !== id)
+    if (o !== editG) G()[editG].ids.push(id)
+    render(); return
+  }
+})
+document.addEventListener('change', e => { if (e.target.matches('[data-rename]')) { G()[editG].nm = e.target.value.trim() || G()[editG].nm; render() } })
+
+// Vu-mètres simulés
+const ph = {}
+function tick() {
+  const now = performance.now() / 1000
+  let sum = 0
+  for (const s of SOURCES) {
+    ph[s.id] ??= Math.random() * 10
+    const sig = s.muted ? 0 : Math.max(0, .55 + .35 * Math.sin(now * (1.3 + ph[s.id] % 2) + ph[s.id]) + (Math.random() - .5) * .25)
+    const post = Math.min(1, sig * Math.min(1, levels[bus][s.id] / UNITY) * .9)
+    sum = Math.max(sum, post)
+    const i = document.querySelector(`#ipad [data-vm="${s.id}"]`); if (i) i.style.height = post * 100 + '%'
+  }
+  G().forEach((g, gi) => { const i = document.querySelector(`#ipad [data-vm="g${gi}"]`); if (i) i.style.height = Math.min(1, g.ids.reduce((m, id) => Math.max(m, levels[bus][id]), 0) * .8) * 100 + '%' })
+  const m = document.querySelector('#ipad [data-vm="master"]'); if (m) m.style.height = Math.min(1, sum * masters[bus] / UNITY) * 100 + '%'
+  setTimeout(tick, 90)
+}
+render(); fit(); tick()
+}
+</script>
+</body>
+</html>

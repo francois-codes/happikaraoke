@@ -1,3 +1,52 @@
+# Mon retour (table XR18) façon MX-Q — implémenté (sans vu-mètres)
+
+Objectif (demande de Louis, 2026-12-07/08) : chaque musicien règle son propre retour (bus aux mono de la XR18) depuis son iPad, dans HappiKaraoke, comme MX-Q. Prototype validé : `tasks/mockups/mon-retour-ipad.html` (en ligne : https://claude.ai/artifact/UhSQYULhZAR17izYwiBDGU).
+
+Décisions de Louis :
+- **Pas de réglage par chanson.**
+- **iPad en paysage.**
+- **Panneau à côté de la grille.**
+- **Séparation très visible entre groupes et voies.**
+- **Rien tant que l'admin n'a pas activé.**
+- **Code à 4 chiffres** : il reste le même d'une session à l'autre jusqu'à « Nouveau code ». L'appareil le retient.
+- **4 groupes par musicien**, façon MCA.
+
+- [x] Protocole et table :
+  - `src/shared/lib/mixer/osc.ts` : codec OSC, sans librairie.
+  - `faderLaw.ts` : loi fader X Air ↔ dB.
+  - `groups.ts` : groupes par défaut d'après les noms, une voie dans un seul groupe, décalage du même nombre de dB.
+  - `driver.ts` : interface du pilote de table.
+- [x] `src/server/mixer/xair.ts` (serveur uniquement, UDP) :
+  - recherche par `/xinfo`, en broadcast général et par réseau local, ou sur une IP saisie à la main ;
+  - abonnement `/xremote` renouvelé toutes les 8 s, table « perdue » après 20 s sans réponse ;
+  - lecture des noms, couleurs, mutes, envois aux et niveaux des bus ;
+  - écrit **uniquement** les envois aux et le niveau général des bus.
+  - Injecté au démarrage dans `server.ts` (`MIXER_PORT` pour les tests).
+- [x] `src/shared/lib/mixer/controller.ts` :
+  - réglages dans la table `config` (`mixer_enabled`, `mixer_code`, `mixer_ip`, `mixer_buses`), donc pas de migration ;
+  - accès : admin (userId) ou code ;
+  - liste blanche : bus proposés, voies connues, `master` ;
+  - messages `mixer:status`, `mixer:state`, `mixer:level`.
+- [x] Endpoints `src/shared/endpoints/mixer.ts` : status, state (en POST, pour que le code n'apparaisse jamais dans une URL), level, et settings réservés à l'admin. Le contrôleur est chargé à la demande pour rester hors du bundle client.
+- [x] Client :
+  - `MixerButton` (🎧 dans l'en-tête : admin ou Musicien, seulement si activé) ;
+  - `MixerPanel` par-dessus la droite de la grille, **sans la redimensionner** : volume général + 4 groupes fixes, bande turquoise, voies qui défilent, filtres, choix du retour ;
+  - `MixerCodePrompt`, `MixerGroupsEditor`, `MixerFader` ;
+  - `MixerSettings` dans les réglages admin : interrupteur, état de la connexion, IP manuelle, code + « Nouveau code », retours proposés ;
+  - stockage sur l'appareil dans `lib/mixerLocal.ts`.
+- [x] Fausse XR18 (`tests/support/fakeXr18.ts`, lancée par `node scripts/fake-xr18.mjs`), tests `tests/regression/mixer.test.ts`, bloc « Mon retour » dans `tests/electron/smoke.cjs`.
+- [ ] Vu-mètres (`/meters`) : pas encore faits.
+- [ ] Essai sur la vraie XR18 de Louis.
+
+## What I tested
+
+- `npm run typecheck` : OK.
+- `npm run test:regression` : 56/56 (OSC, loi de fader, groupes, pilote contre une fausse XR18, droits des endpoints, code qui persiste).
+- `npm run test:electron` : 26 PASS, dont 3 « Mon retour » : rien tant que l'admin n'active pas, code demandé une fois puis mémorisé, bus lus sur la table, envoi écrit sur la fausse XR18 (seulement des sends / masters de bus), changements faits sur la table suivis, grille ni redimensionnée ni scrollée, désactivation = panneau fermé et bouton caché.
+- Captures relues : out/electron-smoke/mixer-admin.png, mixer-band.png.
+- Vu-mètres (2026-12-08) : régression 59/59 (décodage /meters/1, abonnement seulement quand demandé, diffusion ~10/s seulement quand un panneau est ouvert, code exigé) ; test Electron : ch Louis à −6 dB affiché, master avec la sortie du bus ; capture mixer-band.png relue.
+- Pas testé : la vraie XR18 de Louis. À vérifier dessus : ordre des retours stéréo dans /meters/1 (aux puis FX 1–4 supposé) et que les barres bougent avec le son.
+
 # Mesure à cheval : `->` et accord tenu `(X)` — implémenté (version A, turquoise)
 
 Objectif (demande de Louis, 2026-12-04) : quand la dernière ligne chantée d'une partie enchaîne sur un instrumental dont la 1re mesure est déjà commencée, on écrit `| Eb  ->` puis, dans la partie suivante, une ligne sans `| ` en tête qui commence par `(Eb)` (accord tenu, pas rejoué). Maquette : `tasks/mockups/mesure-a-cheval.html` ; Louis a choisi A (surlignage turquoise de l'appli, complété).

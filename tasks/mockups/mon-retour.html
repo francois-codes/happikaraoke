@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette Mon retour (XR18)</title>
+<meta name="claude:search" content="Maquettes interactives d'un écran « Mon retour » pour une appli de karaoké live : chaque musicien règle son retour (bus aux d'une table de mixage numérique) depuis son téléphone. Écrans d'accès, choix du retour, trois variantes de réglage (curseurs, tranches verticales, réglage au toucher), quatre groupes de voies par musicien et réglages admin, en thème sombre ou clair. Proche d'une appli de mix de retours personnels.">
+<style>
+  :root { --page: #e9ecef; --panel: #fff; --ink: #1d232b; --muted: #66707c; --line: #d4d9df; }
+  /* Couleurs de l'appli (base.css) : primary hsl(180 21% 62%) */
+  .app {
+    --bg: #ffffff; --fg: #1c1917; --mut: #78716c; --card: #f5f5f4; --bd: #e7e5e4;
+    --primary: #8ab9b9; --primary-ink: #fafaf9; --track: #e2e8ea; --danger: #e5383b;
+    --meter-lo: #2fb67c; --meter-mid: #f2b705; --meter-hi: #e5383b;
+  }
+  .app.dark {
+    --bg: #0c0a09; --fg: #fafaf9; --mut: #a8a29e; --card: #1c1917; --bd: #292524;
+    --track: #2b3436;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 -apple-system, system-ui, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+         padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar .grp { display: flex; gap: 4px; align-items: center; }
+  .bar .grp > span { color: var(--muted); margin-right: 4px; }
+  .bar button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f6f7f9; cursor: pointer; }
+  .bar button.on { background: #1d232b; color: #fff; border-color: #1d232b; }
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 16px; }
+  h2 { font-size: 15px; margin: 26px 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 14px; max-width: 920px; }
+  .row { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .card h3 { margin: 0; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .card h3 small { font-weight: 400; color: var(--muted); display: block; }
+  .card ul { margin: 0; padding: 8px 12px 10px 28px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); max-width: 375px; }
+
+  /* Téléphone */
+  .phone { width: 375px; height: 720px; display: flex; flex-direction: column; overflow: hidden; }
+  .app { background: var(--bg); color: var(--fg); font: 15px/1.35 -apple-system, system-ui, sans-serif; }
+  .top { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--bd); }
+  .top .back { font-size: 20px; color: var(--mut); width: 22px; }
+  .top .title { font-weight: 700; flex: 1; }
+  .busChip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--bd);
+             background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+  .status { font-size: 12px; color: var(--mut); padding: 6px 14px; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid var(--bd); }
+  .status .ok { color: var(--meter-lo); }
+  .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .foot { padding: 8px 14px 12px; border-top: 1px solid var(--bd); display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mut); }
+  .link { color: var(--primary); font-weight: 600; cursor: pointer; background: none; border: 0; font: inherit; padding: 0; }
+  .app.dark .link { color: #9fd0d0; }
+
+  /* Volume général */
+  .master { padding: 12px 14px 14px; background: var(--card); border-bottom: 1px solid var(--bd); }
+  .master .lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--mut); margin-bottom: 6px; }
+  .master .lbl b { color: var(--fg); font-size: 14px; }
+
+  /* Curseur horizontal */
+  .sl { position: relative; height: 34px; touch-action: pan-y; cursor: pointer; }
+  .sl .tr { position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .sl .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--primary); border-radius: 4px; }
+  .sl .unity { position: absolute; top: 6px; bottom: 6px; width: 2px; background: var(--mut); opacity: .45; }
+  .sl .th { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+            background: #fff; border: 2px solid var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .sl.big { height: 46px; }
+  .sl.big .tr { height: 12px; margin-top: -6px; border-radius: 6px; }
+  .sl.big .th { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+  .meter { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--meter-lo) 0 65%, var(--meter-mid) 65% 85%, var(--meter-hi) 85%); background-size: 330px 100%; }
+
+  /* A : liste de curseurs */
+  .src { padding: 8px 14px 6px; border-bottom: 1px solid var(--bd); }
+  .src .hd { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .src .hd .nm { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .src .hd .db { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--mut); width: 58px; text-align: right; }
+  .pin { cursor: pointer; color: var(--mut); font-size: 15px; width: 20px; text-align: center; user-select: none; }
+  .pin.on { color: #f2b705; }
+  .src.muted .nm::after { content: "coupée à la table"; font-weight: 400; font-size: 11px; color: var(--danger); margin-left: 6px; }
+  .src.muted .sl, .src.muted .meter { opacity: .4; }
+  .sep { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); padding: 10px 14px 4px; }
+
+  /* B : tranches verticales */
+  .strips { display: flex; gap: 0; overflow-x: auto; flex: 1; padding: 10px 6px 8px; }
+  .strip { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-right: 1px solid var(--bd); padding: 0 4px; }
+  .strip .nm { font-size: 12px; font-weight: 700; padding: 3px 4px; border-radius: 4px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; }
+  .strip .db { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--mut); }
+  .vf { position: relative; width: 44px; flex: 1; touch-action: none; cursor: pointer; }
+  .vf .tr { position: absolute; left: 50%; top: 10px; bottom: 10px; width: 8px; margin-left: -4px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .vf .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--primary); }
+  .vf .unity { position: absolute; left: 6px; right: 6px; height: 2px; background: var(--mut); opacity: .45; }
+  .vf .th { position: absolute; left: 50%; width: 40px; height: 22px; margin: -11px 0 0 -20px; border-radius: 4px; background: #f4f4f4; border: 1px solid #999; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .vf .th::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; margin-top: -1px; background: #333; }
+  .vmeter { position: absolute; right: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .vmeter i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--meter-lo); }
+  .strip.master-strip { background: var(--card); }
+
+  /* C : liste + édition au toucher */
+  .crow { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--bd); cursor: pointer; }
+  .crow .nm { font-weight: 600; width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crow .lvl { flex: 1; height: 10px; border-radius: 5px; background: var(--track); position: relative; overflow: hidden; }
+  .crow .lvl b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--primary); opacity: .75; }
+  .crow .lvl s { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--meter-lo); text-decoration: none; }
+  .crow .db { width: 66px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--mut); }
+  .crow.open { background: var(--card); border-bottom: 0; }
+  .editor { background: var(--card); padding: 2px 14px 14px; border-bottom: 1px solid var(--bd); }
+  .steps { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .steps button { font: 600 15px/1 -apple-system, system-ui, sans-serif; height: 44px; border-radius: 10px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .steps button.done { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+  /* Choix du bus / code / réglages */
+  .pad { padding: 16px 14px; }
+  .q { font-size: 18px; font-weight: 700; margin: 4px 0 4px; }
+  .hint { color: var(--mut); font-size: 13px; margin: 0 0 14px; }
+  .bus { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--bd); border-radius: 12px; margin-bottom: 10px; cursor: pointer; background: var(--bg); }
+  .bus .n { font-weight: 700; font-size: 16px; flex: 1; }
+  .bus .who { font-size: 12px; color: var(--mut); }
+  .bus.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary) inset; }
+  .bus .num { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; background: var(--card); }
+  .code { display: flex; gap: 10px; justify-content: center; margin: 22px 0 18px; }
+  .code span { width: 54px; height: 64px; border-radius: 12px; border: 2px solid var(--bd); display: grid; place-items: center; font-size: 28px; font-weight: 700; }
+  .code span.f { border-color: var(--primary); }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 22px; }
+  .keys button { height: 56px; border-radius: 14px; border: 1px solid var(--bd); background: var(--card); color: var(--fg); font: 600 22px/1 -apple-system, system-ui, sans-serif; cursor: pointer; }
+  .menuBtn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 8px; border: 1px solid var(--bd); background: var(--bg); font-weight: 600; margin-top: 8px; }
+  .menuBtn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; }
+  .seg div { height: 40px; display: grid; place-items: center; font-size: 14px; }
+  .seg .on { background: var(--primary); color: var(--primary-ink); font-weight: 600; }
+  .mutedtxt { color: var(--mut); font-size: 13px; }
+
+  /* Groupes */
+  .gtag { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; color: #111; flex: none; }
+  .src.grp { background: color-mix(in srgb, var(--card) 70%, transparent); }
+  .src.grp .nm { font-weight: 700; }
+  .filt { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px; border-bottom: 1px solid var(--bd); }
+  .filt span { flex: none; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--bd); font-size: 13px; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+  .filt span.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); font-weight: 600; }
+  .gedit-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--bd); cursor: pointer; }
+  .gedit-row .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--bd); display: grid; place-items: center; font-size: 14px; font-weight: 800; flex: none; }
+  .gedit-row.in .box { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+  .gedit-row .nm { flex: 1; font-weight: 600; }
+  .gedit-row .other { font-size: 12px; color: var(--mut); }
+  .field { width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--bd); background: var(--card); color: var(--fg); font: 600 16px/1 -apple-system, system-ui, sans-serif; padding: 0 12px; }
+  .gtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .gtabs span { text-align: center; padding: 8px 0; border-radius: 8px; border: 1px solid var(--bd); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .gtabs span.on { box-shadow: inset 0 -3px 0 var(--gc); border-color: var(--gc); }
+
+  /* Admin */
+  .admin { width: 430px; }
+  .admin .sec { padding: 14px 16px; border-bottom: 1px solid var(--bd); }
+  .admin .sec h4 { margin: 0 0 8px; font-size: 14px; }
+  .sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .toggle { width: 44px; height: 26px; border-radius: 13px; background: var(--track); position: relative; cursor: pointer; flex: none; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: left .15s; }
+  .toggle.on { background: var(--primary); }
+  .toggle.on::after { left: 21px; }
+  .conn { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 13px; }
+  .conn .led { width: 10px; height: 10px; border-radius: 50%; background: var(--meter-lo); box-shadow: 0 0 6px var(--meter-lo); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--bd); font-size: 13px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .chip.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 22%, transparent); font-weight: 600; }
+  .bigcode { font-size: 30px; font-weight: 800; letter-spacing: .18em; }
+  .live { font-size: 13px; }
+  .live div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--bd); }
+  .live div:last-child { border: 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp"><span>Thème</span><button data-theme="light">Clair</button><button data-theme="dark" class="on">Sombre (scène)</button></div>
+  <div class="grp"><span>Retour affiché</span><span id="busBtns"></span></div>
+  <div class="mutedtxt">Les curseurs bougent pour de vrai ; les vu-mètres sont simulés.</div>
+</div>
+
+<div class="wrap">
+  <p class="intro">Maquette « Mon retour » : chaque musicien règle <b>son</b> retour (bus aux mono de la XR18) depuis son téléphone, comme MX-Q.
+  Noms et couleurs repris de ta table (capture X-AIR-Edit du 7 déc.). Les voies nommées « - » sont cachées.
+  Trois façons de régler les niveaux : <b>A</b>, <b>B</b> ou <b>C</b>, à choisir. Chaque musicien peut aussi ranger les voies dans <b>4 groupes</b> (section 3).</p>
+
+  <h2>1. Accès</h2>
+  <div class="row">
+    <div class="card"><h3>Réglages invité, rôle Musicien<small>Nouveau bouton sous « Je suis »</small></h3>
+      <div class="app phone theme" id="entry"></div>
+      <ul><li>Le bouton n'existe qu'en rôle Musicien (et chez toi, l'admin).</li><li>Grisé avec « Retours désactivés » si tu ne les as pas activés.</li></ul></div>
+    <div class="card"><h3>Code d'accès (option)<small>Le code s'affiche sur ton écran admin</small></h3>
+      <div class="app phone theme" id="pin"></div>
+      <ul><li>Une seule fois par téléphone et par soirée.</li><li>Évite qu'un invité du karaoké touche aux ears d'un musicien.</li></ul></div>
+    <div class="card"><h3>Choix du retour<small>Noms des bus lus sur la table</small></h3>
+      <div class="app phone theme" id="picker"></div>
+      <ul><li>Mémorisé sur le téléphone : la fois suivante on arrive directement sur son retour.</li><li>Retour partagé (2 wedges pour 4) : on voit qui d'autre le règle.</li></ul></div>
+  </div>
+
+  <h2>2. Régler son retour : trois variantes</h2>
+  <div class="row">
+    <div class="card"><h3>A. Liste de curseurs<small>Le plus proche de MX-Q en portrait</small></h3>
+      <div class="app phone theme" id="varA"></div>
+      <ul><li>Tout est réglable d'un coup d'œil.</li><li>Les sources épinglées ★ (« moi ») restent en haut.</li><li>Risque : en faisant défiler la liste, on peut accrocher un curseur. On ne bouge qu'en glissant à l'horizontale, mais ça arrive avec des doigts pressés.</li></ul></div>
+    <div class="card"><h3>B. Tranches verticales<small>Comme une table, on fait défiler de côté</small></h3>
+      <div class="app phone theme" id="varB"></div>
+      <ul><li>Familier pour qui connaît X-AIR-Edit.</li><li>Seulement 4 à 5 voies visibles à la fois sur un téléphone ; mieux sur iPad.</li></ul></div>
+    <div class="card"><h3>C. Liste + réglage au toucher<small>Pensé pour la scène</small></h3>
+      <div class="app phone theme" id="varC"></div>
+      <ul><li>La liste se lit d'un coup d'œil sans rien pouvoir dérégler.</li><li>On touche une source → gros curseur + boutons −3 / −1 / +1 / +3 dB, faciles entre deux morceaux.</li><li>Un toucher de plus que A.</li></ul></div>
+  </div>
+
+  <h2>3. Groupes (comme les 4 MCA de MX-Q)</h2>
+  <p class="intro">Chaque musicien range les voies dans <b>4 groupes à lui</b> (sur son téléphone, sans toucher aux DCA de ta table).
+  Le curseur d'un groupe monte ou baisse toutes ses voies <b>du même nombre de dB</b> : l'équilibre entre elles reste le même.
+  Les pastilles « Tout · Voix · … » n'affichent que les voies d'un groupe. Les groupes ci-dessus (A, B, C) marchent déjà : bouge « Voix » et regarde ch Louis, ch 1, ch2, ch3.</p>
+  <div class="row">
+    <div class="card"><h3>Modifier les groupes<small>Depuis « Mon retour » → Modifier les groupes</small></h3>
+      <div class="app phone theme" id="gedit"></div>
+      <ul><li>Groupes déjà remplis au départ, d'après les noms de la table ; on renomme et on coche.</li><li>Une voie est dans un seul groupe : la cocher ailleurs la déplace (sinon un curseur la bougerait deux fois).</li><li>Mémorisés sur le téléphone, par retour.</li></ul></div>
+  </div>
+
+  <h2>4. Chez toi : réglages admin</h2>
+  <div class="row">
+    <div class="card"><h3>Réglages admin (Electron)<small>Nouvelle section « Retours musiciens »</small></h3>
+      <div class="app admin theme" id="admin"></div>
+      <ul><li>Désactivé par défaut. La table est trouvée toute seule sur le réseau. L'IP manuelle est un secours.</li><li>Tu choisis les bus proposés : ni la façade, ni les mutes, ni les effets ne sont jamais accessibles.</li></ul></div>
+  </div>
+</div>
+
+<script>
+// Voies de la table (capture X-AIR-Edit) ; "-" = cachée
+const SOURCES = [
+  { id: 'ch01', nm: 'basse', col: '#3d7fe0' }, { id: 'ch02', nm: 'piano', col: '#e5383b' },
+  { id: 'ch03', nm: '-', col: '#000' }, { id: 'ch04', nm: 'ch Louis', col: '#e5383b' },
+  { id: 'ch05', nm: 'ch 1', col: '#e5383b' }, { id: 'ch06', nm: 'ch2', col: '#e5383b' },
+  { id: 'ch07', nm: 'ch3', col: '#e5383b' }, { id: 'ch08', nm: 'violon', col: '#ffffff' },
+  { id: 'ch09', nm: '-' }, { id: 'ch10', nm: '-' }, { id: 'ch11', nm: '-' }, { id: 'ch12', nm: '-' }, { id: 'ch13', nm: '-' },
+  { id: 'ch14', nm: 'Charley', col: '#f2d400', muted: true }, { id: 'ch15', nm: 'OH-L', col: '#f2d400' },
+  { id: 'ch16', nm: 'OH-R', col: '#f2d400' }, { id: 'aux', nm: 'Aux', col: '#e5383b' },
+  { id: 'fx1', nm: 'FX 1', col: '#41d64a' }, { id: 'fx2', nm: 'FX 2', col: '#41d64a' },
+  { id: 'fx3', nm: 'FX 3', col: '#41d64a' }, { id: 'fx4', nm: 'FX 4', col: '#41d64a' }
+].filter(s => s.nm !== '-')
+const BUSES = [
+  { n: 1, nm: 'Louis', col: '#22c3d6', who: 'Ce téléphone' }, { n: 2, nm: 'Lead', col: '#e5383b', who: '' },
+  { n: 3, nm: 'Elec', col: '#41d64a', who: 'Aussi réglé par 1 autre téléphone' }, { n: 4, nm: 'bass', col: '#e0508f', who: '' },
+  { n: 5, nm: 'drum', col: '#f2d400', who: '' }, { n: 6, nm: 'Thib', col: '#3d7fe0', who: '' }
+]
+// Positions de fader 0..1 par bus (un mix plausible par musicien)
+const PRESET = {
+  1: { ch02: .78, ch04: .80, ch01: .55, ch05: .5, ch06: .45, ch07: .45, ch08: .45, ch15: .45, ch16: .45, aux: .4, fx1: .45 },
+  2: { ch04: .7, ch02: .6, ch01: .5, ch15: .4, ch16: .4, fx1: .3 },
+  3: { ch04: .65, ch02: .55, ch01: .6, ch15: .55, ch16: .55 },
+  4: { ch01: .8, ch15: .7, ch16: .7, ch02: .5, ch04: .55 },
+  5: { ch01: .75, ch02: .6, ch04: .65, ch15: .45, ch16: .45 },
+  6: { ch04: .6, ch02: .6, ch01: .55, ch08: .75 }
+}
+const PINS = { 1: ['ch02', 'ch04'], 2: ['ch04'], 3: [], 4: ['ch01'], 5: ['ch15', 'ch16'], 6: ['ch08'] }
+const GCOL = ['#22c3d6', '#f2b705', '#e0508f', '#41d64a']
+const DEFAULT_G = [
+  { nm: 'Voix', ids: ['ch04', 'ch05', 'ch06', 'ch07'] }, { nm: 'Rythmique', ids: ['ch01', 'ch14', 'ch15', 'ch16'] },
+  { nm: 'Instruments', ids: ['ch02', 'ch08', 'aux'] }, { nm: 'Effets', ids: ['fx1', 'fx2', 'fx3', 'fx4'] }
+]
+const GROUPS = {}, gpos = {}
+for (const b of BUSES) { GROUPS[b.n] = DEFAULT_G.map(g => ({ nm: g.nm, ids: [...g.ids] })); gpos[b.n] = [.75, .75, .75, .75] }
+let filt = -1, editG = 1
+const groupOf = id => GROUPS[bus].findIndex(g => g.ids.includes(id))
+const gtag = id => { const i = groupOf(id); return i < 0 ? '' : `<span class="gtag" style="background:${GCOL[i]}">${GROUPS[bus][i].nm}</span>` }
+let bus = 1, theme = 'dark', openC = 'ch02'
+const levels = {}; const masters = {}
+for (const b of BUSES) { levels[b.n] = {}; masters[b.n] = .75; for (const s of SOURCES) levels[b.n][s.id] = PRESET[b.n][s.id] ?? 0 }
+
+// Loi de fader X32/X Air : position 0..1 -> dB
+function toDb(f) {
+  if (f <= 0) return -Infinity
+  if (f >= .5) return f * 40 - 30
+  if (f >= .25) return f * 80 - 50
+  if (f >= .0625) return f * 160 - 70
+  return f * 480 - 90
+}
+function fromDb(d) {
+  if (d >= -10) return (d + 30) / 40
+  if (d >= -30) return (d + 50) / 80
+  if (d >= -60) return (d + 70) / 160
+  return Math.max(0, (d + 90) / 480)
+}
+const fmt = f => { const d = toDb(f); return d === -Infinity ? '−∞' : (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(1) + ' dB' }
+const UNITY = .75
+const curBus = () => BUSES.find(b => b.n === bus)
+const ordered = () => {
+  const p = PINS[bus]; const list = filt < 0 ? SOURCES : SOURCES.filter(s => GROUPS[bus][filt].ids.includes(s.id))
+  return [...list.filter(s => p.includes(s.id)), ...list.filter(s => !p.includes(s.id))]
+}
+function filterChips() {
+  return `<div class="filt"><span data-filt="-1" class="${filt < 0 ? 'on' : ''}">Tout</span>${GROUPS[bus].map((g, i) =>
+    `<span data-filt="${i}" class="${filt === i ? 'on' : ''}"><span class="dot" style="background:${GCOL[i]}"></span>${g.nm}</span>`).join('')}</div>`
+}
+function groupsA() {
+  return `<div class="sep">Mes groupes</div>` + GROUPS[bus].map((g, i) => `<div class="src grp"><div class="hd"><span class="dot" style="background:${GCOL[i]}"></span>
+    <span class="nm">${g.nm} <span class="mutedtxt">· ${g.ids.length} voies</span></span><span class="db">${fmt(gpos[bus][i])}</span></div>${slider('g' + i, gpos[bus][i])}</div>`).join('')
+    + `<div class="foot" style="border:0;padding-top:6px"><span></span><button class="link" data-gedit="0">Modifier les groupes</button></div>`
+}
+function groupsC() {
+  let h = `<div class="sep">Mes groupes</div>`
+  GROUPS[bus].forEach((g, i) => {
+    const k = 'g' + i, f = gpos[bus][i], open = openC === k
+    h += `<div class="crow${open ? ' open' : ''}" data-open="${k}"><span class="dot" style="background:${GCOL[i]}"></span><span class="nm">${g.nm}</span>
+      <span class="lvl"><b style="width:${f * 100}%;background:${GCOL[i]}"></b></span><span class="db">${fmt(f)}</span></div>`
+    if (open) h += `<div class="editor">${slider(k, f, true)}
+      <div class="steps"><button data-step="-3">−3</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="3">+3</button></div>
+      <p class="mutedtxt">Bouge ensemble : ${g.ids.map(id => SOURCES.find(s => s.id === id)?.nm).filter(Boolean).join(', ')}</p>
+      <div class="steps" style="grid-template-columns:1fr 1fr"><button data-gedit="${i}">Modifier le groupe</button><button class="done" data-open="">OK</button></div></div>`
+  })
+  return h + `<div class="sep">Les voies</div>`
+}
+
+function header(back = true) {
+  const b = curBus()
+  return `<div class="top">${back ? '<span class="back">‹</span>' : ''}<span class="title">🎧 Mon retour</span>
+    <span class="busChip"><span class="dot" style="background:${b.col}"></span>${b.n} · ${b.nm} ▾</span></div>
+    <div class="status"><span class="ok">●</span> XR18 connectée${b.who.startsWith('Aussi') ? ' · <b>retour partagé</b> avec 1 autre téléphone' : ''}</div>`
+}
+function slider(id, f, big = false) {
+  return `<div class="sl${big ? ' big' : ''}" data-k="${id}"><div class="tr"><div class="fill" style="width:${f * 100}%"></div></div>
+    <div class="unity" style="left:${UNITY * 100}%"></div><div class="th" style="left:${f * 100}%"></div></div>`
+}
+function masterBlock() {
+  const f = masters[bus]
+  return `<div class="master"><div class="lbl"><span><b>Mon volume général</b></span><span class="dbm">${fmt(f)}</span></div>${slider('master', f)}</div>`
+}
+
+function renderA() {
+  const pins = PINS[bus]
+  let h = header() + filterChips() + `<div class="scroll">` + masterBlock() + (filt < 0 ? groupsA() : '')
+  let sepDone = false
+  ordered().forEach((s, i) => {
+    if (pins.length && !sepDone && !pins.includes(s.id)) { h += `<div class="sep">Les autres</div>`; sepDone = true }
+    if (pins.length && i === 0) h += `<div class="sep">Épinglées ★</div>`
+    const f = levels[bus][s.id]
+    h += `<div class="src${s.muted ? ' muted' : ''}"><div class="hd"><span class="dot" style="background:${s.col}"></span><span class="nm">${s.nm}</span>${gtag(s.id)}
+      <span class="db">${fmt(f)}</span><span class="pin${pins.includes(s.id) ? ' on' : ''}" data-pin="${s.id}">★</span></div>
+      ${slider(s.id, f)}<div class="meter"><i data-m="${s.id}"></i></div></div>`
+  })
+  h += `</div><div class="foot"><span>${SOURCES.length} sources · 6 cachées (« - »)</span><button class="link">Tout afficher</button></div>`
+  return h
+}
+
+function renderB() {
+  const b = curBus()
+  let h = header() + filterChips() + `<div class="strips">`
+  const vf = (id, f) => `<div class="vf" data-k="${id}"><div class="tr"><div class="fill" style="height:${f * 100}%"></div></div>
+    <div class="unity" style="bottom:calc(10px + ${UNITY} * (100% - 20px))"></div><div class="vmeter"><i data-vm="${id}"></i></div>
+    <div class="th" style="top:calc(10px + ${1 - f} * (100% - 20px))"></div></div>`
+  h += `<div class="strip master-strip"><div class="nm" style="background:${b.col}">${b.nm}</div>${vf('master', masters[bus])}<div class="db">${fmt(masters[bus]).replace(' dB', '')}</div><div class="mutedtxt" style="font-size:11px">Général</div></div>`
+  if (filt < 0) GROUPS[bus].forEach((g, i) => {
+    h += `<div class="strip master-strip"><div class="nm" style="background:${GCOL[i]}">${g.nm}</div>${vf('g' + i, gpos[bus][i])}<div class="db">${fmt(gpos[bus][i]).replace(' dB', '')}</div><div class="mutedtxt" style="font-size:11px">Groupe</div></div>`
+  })
+  for (const s of ordered()) {
+    const f = levels[bus][s.id]
+    h += `<div class="strip"${s.muted ? ' style="opacity:.45"' : ''}><div class="nm" style="background:${s.col}">${s.nm}</div>${vf(s.id, f)}<div class="db">${fmt(f).replace(' dB', '')}</div>
+      <span class="pin${PINS[bus].includes(s.id) ? ' on' : ''}" data-pin="${s.id}">★</span></div>`
+  }
+  return h + `</div><div class="foot"><span>← faire défiler →</span><button class="link">Tout afficher</button></div>`
+}
+
+function renderC() {
+  let h = header() + filterChips() + `<div class="scroll">` + masterBlock() + (filt < 0 ? groupsC() : '')
+  for (const s of ordered()) {
+    const f = levels[bus][s.id], open = openC === s.id
+    h += `<div class="crow${open ? ' open' : ''}" data-open="${s.id}"${s.muted ? ' style="opacity:.5"' : ''}><span class="dot" style="background:${s.col}"></span>
+      <span class="nm">${PINS[bus].includes(s.id) ? '★ ' : ''}${s.nm}</span>
+      <span class="lvl"><b style="width:${f * 100}%"></b><s data-c="${s.id}"></s></span><span class="db">${fmt(f)}</span></div>`
+    if (open) h += `<div class="editor">${slider(s.id, f, true)}
+      <div class="steps"><button data-step="-3">−3</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="3">+3</button></div>
+      ${s.muted ? '<p class="mutedtxt" style="color:var(--danger)">Coupée à la table : réglable, mais tu ne l\'entendras pas.</p>' : ''}
+      <div class="steps" style="grid-template-columns:1fr 1fr"><button data-pin="${s.id}">${PINS[bus].includes(s.id) ? 'Désépingler' : '★ Épingler en haut'}</button><button class="done" data-open="">OK</button></div></div>`
+  }
+  return h + `</div><div class="foot"><span>Toucher une ligne pour la régler</span><button class="link">Tout afficher</button></div>`
+}
+
+function renderEntry() {
+  return `<div class="top"><span class="title">Réglages</span><span class="back">✕</span></div><div class="pad">
+    <div class="mutedtxt" style="margin-bottom:6px">Je suis</div><div class="seg"><div>🎤 Chanteur</div><div class="on">🎹 Musicien</div></div>
+    <div class="menuBtn primary" style="margin-top:14px">🎧 Mon retour</div>
+    <p class="mutedtxt" style="margin:6px 2px 18px">Régler ce que tu entends dans tes ears ou ton wedge.</p>
+    <div class="menuBtn">🎸 Mode guitariste</div><div class="menuBtn">🥁 Mode batteur</div><div class="menuBtn">♯ Transposer</div><div class="menuBtn">🌙 Thème sombre</div>
+    <p class="mutedtxt" style="margin-top:22px">Si les retours ne sont pas activés :</p>
+    <div class="menuBtn" style="opacity:.45">🎧 Mon retour · désactivé</div></div>`
+}
+function renderPin() {
+  return `<div class="top"><span class="back">‹</span><span class="title">🎧 Mon retour</span></div><div class="pad" style="text-align:center">
+    <div class="q">Code des retours</div><p class="hint">Demande-le à Louis : il est affiché sur son écran.</p>
+    <div class="code"><span class="f">4</span><span class="f">7</span><span></span><span></span></div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k => `<button${k === '' ? ' style="visibility:hidden"' : ''}>${k}</button>`).join('')}</div></div>`
+}
+function renderPicker() {
+  return `<div class="top"><span class="back">‹</span><span class="title">🎧 Mon retour</span></div><div class="pad">
+    <div class="q">Quel est ton retour ?</div><p class="hint">Les noms viennent de la table. Tu pourras changer plus tard.</p>
+    ${BUSES.map(b => `<div class="bus${b.n === bus ? ' sel' : ''}" data-bus="${b.n}"><span class="num" style="box-shadow: inset 0 -3px 0 ${b.col}">${b.n}</span>
+      <span style="flex:1"><span class="n">${b.nm}</span><br><span class="who">${b.n === bus ? 'Ce téléphone' : b.who || 'Libre'}</span></span>
+      <span class="mutedtxt">${b.n === bus ? '✓' : ''}</span></div>`).join('')}</div>`
+}
+function renderAdmin() {
+  return `<div class="top"><span class="title">Réglages · admin</span></div>
+    <div class="sec"><div class="sw"><h4 style="margin:0">🎧 Retours musiciens</h4><span class="toggle on" data-tg></span></div>
+      <p class="mutedtxt" style="margin:6px 0 0">Les musiciens règlent leur propre retour depuis leur téléphone.</p></div>
+    <div class="sec"><h4>Table de mixage</h4>
+      <div class="conn"><span class="led"></span><span style="flex:1"><b>XR18</b> trouvée sur le réseau<br><span class="mutedtxt">192.168.1.50 · XR18-5E-2A-81 · firmware 1.22</span></span><button class="link">Changer</button></div>
+      <p class="mutedtxt" style="margin:8px 0 0">Pas trouvée ? <button class="link">Saisir l'IP à la main</button></p></div>
+    <div class="sec"><h4>Retours proposés aux musiciens</h4>
+      <div class="chips">${BUSES.map(b => `<span class="chip on" data-chip><span class="dot" style="background:${b.col}"></span>${b.n} · ${b.nm}</span>`).join('')}</div>
+      <p class="mutedtxt" style="margin:8px 0 0">Jamais modifiables par eux : la façade (LR), les mutes, l'EQ, les effets, les scènes.</p></div>
+    <div class="sec"><div class="sw"><h4 style="margin:0">Code d'accès</h4><span class="toggle on" data-tg></span></div>
+      <div class="sw" style="margin-top:8px"><span class="bigcode">4721</span><button class="link">Nouveau code</button></div></div>
+    <div class="sec"><h4>En ce moment</h4><div class="live">
+      <div><span>📱 iPhone de Louis</span><span>1 · Louis</span></div><div><span>📱 Téléphone 2</span><span>3 · Elec</span></div>
+      <div><span>📱 Téléphone 3</span><span>3 · Elec</span></div><div><span>📱 Téléphone 4</span><span>5 · drum</span></div></div></div>
+    <div class="sec"><h4>Mon retour à moi</h4><div class="menuBtn primary" style="margin:0">🎧 Ouvrir Mon retour (1 · Louis)</div></div>`
+}
+
+function renderGEdit() {
+  const g = GROUPS[bus][editG]
+  return `<div class="top"><span class="back">‹</span><span class="title">Mes groupes</span><button class="link">OK</button></div><div class="pad" style="padding-bottom:8px">
+    <div class="gtabs">${GROUPS[bus].map((x, i) => `<span data-eg="${i}" class="${i === editG ? 'on' : ''}" style="--gc:${GCOL[i]}">${i + 1}</span>`).join('')}</div>
+    <input class="field" value="${g.nm}" aria-label="Nom du groupe"></div><div class="scroll">
+    ${SOURCES.map(s => { const o = groupOf(s.id); const inG = o === editG
+      return `<div class="gedit-row${inG ? ' in' : ''}" data-gm="${s.id}"><span class="box">${inG ? '✓' : ''}</span><span class="dot" style="background:${s.col}"></span>
+        <span class="nm">${s.nm}</span><span class="other">${o >= 0 && !inG ? 'dans ' + GROUPS[bus][o].nm : ''}</span></div>` }).join('')}
+    </div><div class="foot"><span>${g.ids.length} voies dans « ${g.nm} »</span><span>Retour ${bus} · ${curBus().nm}</span></div>`
+}
+
+const R = { gedit: renderGEdit, entry: renderEntry, pin: renderPin, picker: renderPicker, varA: renderA, varB: renderB, varC: renderC, admin: renderAdmin }
+function renderAll() {
+  for (const [id, fn] of Object.entries(R)) { const el = document.getElementById(id); const st = el.querySelector('.scroll')?.scrollTop; el.innerHTML = fn(); if (st) { const s = el.querySelector('.scroll'); if (s) s.scrollTop = st } }
+  document.querySelectorAll('.theme').forEach(el => el.classList.toggle('dark', theme === 'dark'))
+  document.getElementById('busBtns').innerHTML = BUSES.map(b => `<button data-b="${b.n}" class="${b.n === bus ? 'on' : ''}">${b.n} ${b.nm}</button>`).join(' ')
+}
+function setLevel(k, f) {
+  f = Math.min(1, Math.max(0, f))
+  if (k === 'master') { masters[bus] = f; return }
+  if (k[0] === 'g') {
+    // Groupe : décale toutes ses voies du même nombre de dB
+    const i = +k.slice(1); f = Math.max(fromDb(-30), f)
+    const d = toDb(f) - toDb(gpos[bus][i]); gpos[bus][i] = f
+    for (const id of GROUPS[bus][i].ids) {
+      const l = levels[bus][id]; if (l <= 0) continue
+      const nd = Math.min(10, toDb(l) + d); levels[bus][id] = nd < -89 ? 0 : fromDb(nd)
+    }
+    return
+  }
+  levels[bus][k] = f
+}
+function getLevel(k) { return k === 'master' ? masters[bus] : k[0] === 'g' ? gpos[bus][+k.slice(1)] : levels[bus][k] }
+
+// Glisser : horizontal (A, C) ou vertical (B)
+let drag = null
+document.addEventListener('pointerdown', e => {
+  const sl = e.target.closest('.sl, .vf'); if (!sl) return
+  drag = { k: sl.dataset.k, el: sl, v: sl.classList.contains('vf'), host: sl.closest('.phone').id }
+  move(e); e.preventDefault()
+})
+function move(e) {
+  if (!drag) return
+  const el = document.getElementById(drag.host).querySelector(`[data-k="${drag.k}"]`) || drag.el
+  const r = el.getBoundingClientRect()
+  const f = drag.v ? 1 - (e.clientY - r.top - 10) / (r.height - 20) : (e.clientX - r.left) / r.width
+  setLevel(drag.k, f); renderAll()
+}
+document.addEventListener('pointermove', move)
+document.addEventListener('pointerup', () => { drag = null })
+
+document.addEventListener('click', e => {
+  const t = e.target
+  const fl = t.closest('[data-filt]'); if (fl) { filt = +fl.dataset.filt; renderAll(); return }
+  if (t.dataset.gedit) { editG = +t.dataset.gedit; document.getElementById('gedit').scrollIntoView({ behavior: 'smooth', block: 'center' }); renderAll(); return }
+  const eg = t.closest('[data-eg]'); if (eg) { editG = +eg.dataset.eg; renderAll(); return }
+  const gm = t.closest('[data-gm]'); if (gm) {
+    const id = gm.dataset.gm, o = groupOf(id)
+    if (o >= 0) GROUPS[bus][o].ids = GROUPS[bus][o].ids.filter(x => x !== id)
+    if (o !== editG) GROUPS[bus][editG].ids.push(id)
+    renderAll(); return
+  }
+  if (t.dataset.theme) { theme = t.dataset.theme; document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('on', b === t)); renderAll(); return }
+  if (t.dataset.b) { bus = +t.dataset.b; renderAll(); return }
+  const busEl = t.closest('[data-bus]'); if (busEl) { bus = +busEl.dataset.bus; renderAll(); return }
+  if (t.dataset.pin) { const p = PINS[bus]; const i = p.indexOf(t.dataset.pin); i >= 0 ? p.splice(i, 1) : p.push(t.dataset.pin); renderAll(); return }
+  if (t.dataset.step) { const k = openC; setLevel(k, fromDb(Math.max(-90, toDb(getLevel(k)) === -Infinity ? -60 : toDb(getLevel(k))) + +t.dataset.step)); renderAll(); return }
+  const op = t.closest('[data-open]'); if (op) { openC = op.dataset.open === openC ? '' : op.dataset.open; renderAll(); return }
+  if (t.hasAttribute('data-tg')) { t.classList.toggle('on'); return }
+  if (t.hasAttribute('data-chip') || t.closest('[data-chip]')) { (t.closest('[data-chip]')).classList.toggle('on'); return }
+})
+
+// Vu-mètres simulés : niveau d'entrée × envoi
+const phase = {}
+function tick() {
+  const now = performance.now() / 1000
+  for (const s of SOURCES) {
+    phase[s.id] ??= Math.random() * 10
+    const sig = s.muted ? 0 : Math.max(0, .55 + .35 * Math.sin(now * (1.3 + phase[s.id] % 2) + phase[s.id]) + (Math.random() - .5) * .25)
+    const post = Math.min(1, sig * Math.min(1, levels[bus][s.id] / UNITY) * (masters[bus] / UNITY) * .9)
+    document.querySelectorAll(`[data-m="${s.id}"]`).forEach(i => { i.style.width = post * 100 + '%' })
+    document.querySelectorAll(`[data-vm="${s.id}"]`).forEach(i => { i.style.height = post * 100 + '%' })
+    document.querySelectorAll(`[data-c="${s.id}"]`).forEach(i => { i.style.width = post * 100 + '%' })
+  }
+  setTimeout(tick, 90)
+}
+renderAll(); tick()
+</script>
+</body>
+</html>

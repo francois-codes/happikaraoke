@@ -645,10 +645,118 @@ async function run() {
   writeFileSync(join(root, 'out/electron-smoke/menu-musicien.png'), (await singer.webContents.capturePage()).toPNG())
   singer.close()
   console.log('PASS menu: admin blocks, crown in the header, guests Chanteur by default then Musicien')
+
+  // "Mon retour" against a fake XR18: nothing until the admin switches it on, code once per device,
+  // only aux sends written, changes made on the mixer come back, the grid is never resized.
+  const { FakeXr18 } = require(join(root, 'node_modules/.cache/karaoke-fake-xr18/fake-xr18.cjs'))
+  const fake = new FakeXr18()
+  await fake.start(Number(process.env.MIXER_PORT), '127.0.0.1')
+  fake.fixedMeters.set(3, -6) // ch Louis at −6 dB on the meters
+  const band = new BrowserWindow({ width: 1180, height: 820, show: true,
+    webPreferences: { partition: 'smoke-band', backgroundThrottling: false } })
+  await band.loadURL('http://localhost:18081/join')
+  await waitFor(band, `!!document.querySelector('input[name="userName"]')`)
+  await evaluate(band, `localStorage.setItem('karaoke:guestRole', 'musicien')`)
+  await fill(band, 'input[name="userName"]', 'Guitariste')
+  await clickText(band, 'Rejoindre la session')
+  await waitFor(band, `(document.getElementById('song-lines')?.innerText.length ?? 0) > 20`)
+  await delay(500)
+  assert.equal(await evaluate(band, `!!document.querySelector('[data-testid="mixer-button"]')`), false,
+    'no 🎧 button while the admin has not switched the retours on')
+
+  await openSettings(admin, 'Retours musiciens')
+  await waitFor(admin, `!!document.getElementById('mixer-enabled')`)
+  await evaluate(admin, `document.getElementById('mixer-enabled').click()`)
+  await waitFor(admin, `/^\\d{4}$/.test(document.querySelector('[data-testid="mixer-admin-code"]')?.textContent ?? '')`)
+  const code = await evaluate(admin, `document.querySelector('[data-testid="mixer-admin-code"]').textContent`)
+  await evaluate(admin, `document.querySelector('[data-testid="mixer-ip"]').click()`)
+  await waitFor(admin, `!!document.querySelector('input[aria-label="IP de la table"]')`)
+  await fill(admin, 'input[aria-label="IP de la table"]', '127.0.0.1')
+  await evaluate(admin, `document.querySelector('[data-testid="mixer-settings"] form button[type="submit"]').click()`)
+  await waitFor(admin, `document.querySelector('[data-testid="mixer-connection"]')?.innerText.includes('XR18 connectée')`)
+  await waitFor(admin, `document.querySelector('[data-testid="mixer-settings"]').innerText.includes('3 · 3-Elec')`)
+  writeFileSync(join(root, 'out/electron-smoke/mixer-admin.png'), (await admin.webContents.capturePage()).toPNG())
+  await key(admin, 'Escape')
+  console.log('PASS Mon retour: admin switches on, code shown, fake XR18 connected with bus names')
+
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-button"]')`)
+  const gridBefore = await evaluate(band, `(() => { const c = document.getElementById('scroll-container'); return [c.clientWidth, c.scrollTop, document.getElementById('song-lines').getBoundingClientRect().width] })()`)
+  await evaluate(band, `document.querySelector('[data-testid="mixer-button"]').click()`)
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-code"]')`)
+  const press = (digits) => evaluate(band, `(async () => { for (const d of ${JSON.stringify(digits)}) {
+    [...document.querySelectorAll('[data-testid="mixer-code"] button')].find(b => b.textContent === d).click();
+    await new Promise(r => setTimeout(r, 30)) } })()`)
+  await press(code === '1111' ? '2222' : '1111')
+  await waitFor(band, `document.querySelector('[data-testid="mixer-code"]')?.innerText.includes('pas le bon code')`)
+  await press(code)
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-bus-picker"]')`)
+  await evaluate(band, `[...document.querySelectorAll('[data-testid="mixer-bus-picker"] button')].find(b => b.textContent.includes('3-Elec')).click()`)
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-source-ch04"]')`)
+  const sourcesText = await evaluate(band, `document.querySelector('[data-testid="mixer-sources"]').innerText`)
+  assert.ok(sourcesText.includes('ch Louis') && sourcesText.includes('OH-R') && sourcesText.includes('FX 4'), 'channel names from the mixer')
+  assert.equal(await evaluate(band, `document.querySelectorAll('[data-testid^="mixer-source-"]').length`), 15, 'unnamed channels hidden (16 + aux + 4 fx - 6 unnamed)')
+  const gridAfter = await evaluate(band, `(() => { const c = document.getElementById('scroll-container'); return [c.clientWidth, c.scrollTop, document.getElementById('song-lines').getBoundingClientRect().width] })()`)
+  assert.deepEqual(gridAfter, gridBefore, 'the panel opens over the grid without resizing or scrolling it')
+
+  // drag ch Louis up with real mouse events
+  const fr = await evaluate(band, `(() => { const r = document.querySelector('[data-testid="mixer-source-ch04"] [role="slider"]').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), top: Math.round(r.y), h: Math.round(r.height) } })()`)
+  band.webContents.sendInputEvent({ type: 'mouseDown', x: fr.x, y: fr.top + Math.round(fr.h * 0.6), button: 'left', clickCount: 1 })
+  await delay(100)
+  for (const f of [0.55, 0.45, 0.35, 0.3]) {
+    band.webContents.sendInputEvent({ type: 'mouseMove', x: fr.x, y: fr.top + Math.round(fr.h * f), button: 'left', modifiers: ['leftButtonDown'] })
+    await delay(40)
+  }
+  band.webContents.sendInputEvent({ type: 'mouseUp', x: fr.x, y: fr.top + Math.round(fr.h * 0.3), button: 'left', clickCount: 1 })
+  const writtenEnd = Date.now() + 5000
+  while (!(fake.lastWritten('/ch/04/mix/03/level')?.value > 0.6) && Date.now() < writtenEnd) await delay(50)
+  const written = fake.lastWritten('/ch/04/mix/03/level')
+  assert.ok(written && written.value > 0.6, `the fake XR18 received the send of ch Louis to bus 3 (${written?.value})`)
+  // (/meters only asks for the signal levels: it changes nothing on the mixer)
+  const writes = fake.received.filter((m) => m.args.length > 0 && m.address !== '/meters').map((m) => m.address)
+  assert.ok(writes.every((a) => /\/mix\/0\d\/level$|^\/bus\/\d\/mix\/fader$/.test(a)), `only aux sends / bus masters written: ${writes.join(', ')}`)
+
+  console.log('  mon retour: send written')
+  // someone moves the bass in X-AIR-Edit: the iPad follows
+  fake.change('/ch/01/mix/03/level', { type: 'f', value: 0.1 })
+  await waitFor(band, `document.querySelector('[data-testid="mixer-source-ch01"] [role="slider"]')?.getAttribute('aria-valuenow') === '0.1'`)
+  console.log('  mon retour: mixer change followed')
+  // meters: the panel asked for them, ch Louis shows −6 dB, the bus master its output
+  assert.ok(fake.metersSubscribed, 'the open panel subscribed to the meters')
+  await waitFor(band, `document.querySelector('[data-testid="mixer-source-ch04-meter"]')?.dataset.db === '-6'`)
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-master-meter"]')`)
+  console.log('  mon retour: meters shown')
+  // groups: default groups from the names, editor opens and closes
+  assert.ok((await evaluate(band, `document.querySelector('[data-testid="mixer-groups-zone"]')?.innerText ?? ''`)).includes('Voix'), 'default groups')
+  await evaluate(band, `document.querySelector('[data-testid="mixer-groups-button"]').click()`)
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-groups"]')`)
+  await delay(300)
+  writeFileSync(join(root, 'out/electron-smoke/mixer-groups.png'), (await band.webContents.capturePage()).toPNG())
+  await clickText(band, 'Terminé')
+  await waitFor(band, `!document.querySelector('[data-testid="mixer-groups"]')`)
+  await delay(300)
+  writeFileSync(join(root, 'out/electron-smoke/mixer-band.png'), (await band.webContents.capturePage()).toPNG())
+
+  console.log('  mon retour: groups editor')
+  // the code is remembered: closing and reopening goes straight to the faders
+  await evaluate(band, `[...document.querySelectorAll('[data-testid="mixer-panel"] button')].find(b => b.textContent.includes('Grille')).click()`)
+  await waitFor(band, `!document.querySelector('[data-testid="mixer-panel"]')`)
+  await evaluate(band, `document.querySelector('[data-testid="mixer-button"]').click()`)
+  await waitFor(band, `!!document.querySelector('[data-testid="mixer-source-ch04"]')`)
+  console.log('PASS Mon retour: code once, bus from the mixer, send written, mixer changes followed, meters shown, grid untouched')
+
+  // admin switches the retours off: the panel closes and the button disappears
+  await openSettings(admin, 'Retours musiciens')
+  await waitFor(admin, `!!document.getElementById('mixer-enabled')`)
+  await evaluate(admin, `document.getElementById('mixer-enabled').click()`)
+  await waitFor(band, `!document.querySelector('[data-testid="mixer-panel"]') && !document.querySelector('[data-testid="mixer-button"]')`)
+  await key(admin, 'Escape')
+  band.close()
+  await fake.stop()
+  console.log('PASS Mon retour: switching off closes the panel and hides the button')
   console.log('Electron smoke fixture:', fixture)
 }
 
-const timeout = setTimeout(() => { console.error('Electron smoke timed out'); app.exit(1) }, 150000)
+const timeout = setTimeout(() => { console.error('Electron smoke timed out'); app.exit(1) }, 220000)
 run().then(() => {
   clearTimeout(timeout)
   db.close()

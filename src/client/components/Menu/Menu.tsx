@@ -9,6 +9,7 @@ import { Suggestion } from '../Settings/Suggestion'
 import { Transpose } from '../Settings/Transpose'
 import { SoireeButton } from '../Soiree/SoireeButton'
 import { ScrollMasterButton } from '../Settings/ScrollMasterButton'
+import { MixerButton } from '../Mixer/MixerButton'
 
 export const Menu: FC = () => {
   const { currentSong, isAdmin } = useStore()
@@ -36,6 +37,7 @@ export const Menu: FC = () => {
         {!isAdmin && <Suggestion />}
         <QrCode />
         {isAdmin && <ScrollMasterButton />}
+        <MixerButton />
         <SettingsPanel />
       </div>
     </header>
