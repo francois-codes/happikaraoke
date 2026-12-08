@@ -15,9 +15,11 @@ function splitSlashBass(transposed: string): { main: string; bass?: string } {
 
 interface ChordProps {
   label: string
+  /** Held chord `(X)`: bar already started, not played again; dimmed, parentheses included. */
+  held?: boolean
 }
 
-export const ChordLabel: FC<ChordProps> = ({ label }) => {
+export const ChordLabel: FC<ChordProps> = ({ label, held = false }) => {
   const chord = new Chord(label)
   const { transpo, songKey } = useStore()
 
@@ -25,13 +27,17 @@ export const ChordLabel: FC<ChordProps> = ({ label }) => {
   const { main, bass } = splitSlashBass(transposed)
 
   return (
-    <span className="chord-font bg-primary/40 px-[4px] -my-[4px] font-bold inline-flex items-baseline gap-0">
+    <span
+      className={`chord-font ${held ? 'chord-held' : 'bg-primary/40'} px-[4px] -my-[4px] font-bold inline-flex items-baseline gap-0`}
+    >
+      {held && '('}
       <span>{main}</span>
       {bass != null && (
         <span className="inline-block translate-y-[0.14em] text-[0.88em] leading-none">
           /{bass}
         </span>
       )}
+      {held && ')'}
     </span>
   )
 }

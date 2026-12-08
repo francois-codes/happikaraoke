@@ -1,3 +1,4 @@
+import { parseChordToken } from '@/lib/chordToken'
 import { useStore } from '@/store'
 import type { VoiceSegment } from '@shared/lib/song/voices'
 import { Fragment, useCallback } from 'react'
@@ -30,6 +31,21 @@ export function ChordsAndLyrics({
     return content.trim()
   }, [])
 
+  // `(X)` held chord dimmed, `->` drawn like a bar line (see lib/chordToken.ts); anything else as before.
+  const renderChord = useCallback(
+    (word: string) => {
+      const token = parseChordToken(word)
+      if (!token) return <ChordLabel label={chordLabel(word)} />
+      return (
+        <>
+          {token.chord !== null && <ChordLabel label={chordLabel(token.chord)} held={token.held} />}
+          {token.arrow && '->'}
+        </>
+      )
+    },
+    [chordLabel]
+  )
+
   const renderContent = useCallback(
     (content: string) => {
       if (content === '|' || content.includes('/4') || content.includes('/8')) return <>{content}</>
@@ -37,9 +53,7 @@ export function ChordsAndLyrics({
         return (
           <>
             <>{content.charAt(0)}</>
-            <span className=" px-[4px] -mx-[2px] -my-[4px]">
-              <ChordLabel label={chordLabel(content.slice(1).trim())} />
-            </span>
+            <span className=" px-[4px] -mx-[2px] -my-[4px]">{renderChord(content.slice(1).trim())}</span>
           </>
         )
       }
@@ -50,11 +64,11 @@ export function ChordsAndLyrics({
         <span
           className={` px-[4px] -mx-[2px] -my-[4px] relative ${extraStyle}`}
         >
-          <ChordLabel label={chordLabel(content).replace('<', '')} />
+          {renderChord(content.replace('<', ''))}
         </span>
       )
     },
-    [chordLabel]
+    [renderChord]
   )
 
   // Start of each lyric piece in the line, to match the voice segments.
