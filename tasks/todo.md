@@ -47,6 +47,23 @@ Décisions de Louis :
 - Vu-mètres (2026-12-08) : régression 59/59 (décodage /meters/1, abonnement seulement quand demandé, diffusion ~10/s seulement quand un panneau est ouvert, code exigé) ; test Electron : ch Louis à −6 dB affiché, master avec la sortie du bus ; capture mixer-band.png relue.
 - Pas testé : la vraie XR18 de Louis. À vérifier dessus : ordre des retours stéréo dans /meters/1 (aux puis FX 1–4 supposé) et que les barres bougent avec le son.
 
+# Mesure à cheval : `->` et accord tenu `(X)` — implémenté (version A, turquoise)
+
+Objectif (demande de Louis, 2026-12-04) : quand la dernière ligne chantée d'une partie enchaîne sur un instrumental dont la 1re mesure est déjà commencée, on écrit `| Eb  ->` puis, dans la partie suivante, une ligne sans `| ` en tête qui commence par `(Eb)` (accord tenu, pas rejoué). Maquette : `tasks/mockups/mesure-a-cheval.html` ; Louis a choisi A (surlignage turquoise de l'appli, complété).
+
+- [x] Appli : `src/client/lib/chordToken.ts` (`parseChordToken` : `(X)`, `X->`, `(X)->`, `->`), utilisé par `ChordOrWord.tsx` (lignes d'accords seules) et `ChordAndLyrics.tsx` (accords au-dessus des paroles). `->` dessiné comme une barre (jamais surligné) ; `(X)` surligné atténué, parenthèses comprises (`ChordLabel held`, classe `.chord-held` dans `base.css`, couleurs dédiées clair/sombre) et **transposé** (avant : jamais transposé). Lecteur `song.ts` / `chord.ts` inchangé.
+- [x] Éditeur de grilles (Dropbox `Claude-grilles/editeur`, sauvegarde dans `sauvegardes-editeur/2026-12-04-mesure-a-cheval/`) : `->` en bleu comme les barres, `(X)` en orange atténué (`--held`), vue grille et mode texte ; le % de barres (éditeur et page Structure) compte comme barré tout ce qui précède la 1re barre d'une ligne qui commence par `(X)`, et la page Structure ne propose plus de barrer ces accords.
+- [x] Cas ajouté à `Accords crash test.txt` (bibliothèque Dropbox et `songs-library/`), test `tests/regression/chord-token.test.ts`, bloc « mesure à cheval » dans `tests/electron/smoke.cjs`.
+- [ ] Skill happikaraoke-grille (plugin claude.ai) : texte à coller par Louis (sections « Flèche » et « Barres de mesure »).
+
+## What I tested
+
+- `npm run typecheck` OK.
+- `npm run test:regression` : 66/66 (dont 13 cas `parseChordToken`).
+- `npm run test:electron` : tout PASS, dont « mesure à cheval » (admin + invité : `(Eb)` atténué, `->` jamais surligné, transposition +2 → `(F)` chez les deux, retour à 0) ; captures `out/electron-smoke/cheval-*.png` (clair, sombre transposé, invité).
+- Éditeur sur le vrai crash test : `(Eb)` en `--held`, deux `->` en bleu, aucun `->` coloré comme un accord, ligne `(Eb) Bb/Eb | …` absente des « accords sans barre » ; mode texte idem ; page Structure : 11/11 sur l'extrait.
+- Pas testé : recopie des barres R / L / G de l'éditeur sur un paragraphe qui contient `(X)` ; iPad / téléphones réels.
+
 # CI guard `le_champion.webp` & symlinks multi-CLI — implémenté
 
 Objectif : empêcher toute modification de l'affichage de l'easter egg `le_champion.webp` dans `FlexModal` via un check CI requis sur toutes les PR, et ajouter les symlinks de parité multi-CLI (`GEMINI.md`, `AGENTS.md`, `.agents/skills`).

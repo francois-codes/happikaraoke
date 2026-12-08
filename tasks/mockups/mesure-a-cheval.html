@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette mesure à cheval</title>
+<style>
+  :root {
+    --page: #e9ecef; --panel: #fff; --ink: #1d232b; --muted: #66707c; --line: #d4d9df;
+  }
+  /* Vue musiciens de l'appli (accords affichés) : valeurs reprises de choeurs-italique.html */
+  .app {
+    --app-bg: #eef3f8; --app-ink: #111;
+    --chip: #c9dcdc;           /* bg-primary/40 actuel */
+    --chip-held: #dde8ea;      /* A : fond atténué (~50 %) */
+    --ink-held: #5a6470;       /* A : texte atténué */
+    --or: #c0620c;             /* B : orange, assez foncé pour le fond clair */
+    --or-held: #c69c74;        /* B : orange atténué, un peu plus foncé qu'un simple 50 % */
+    --blue: #2f6fd6;           /* B : barres et flèches */
+    --chorus: #e5383b; --verse: #1e88e5; --solo: #8a8f98;
+  }
+  .app.dark {
+    --app-bg: #111a2b; --app-ink: #f2f5f9;
+    --chip: #3e5660; --chip-held: #27384a; --ink-held: #a9b3bf;
+    --or: #e5a35e; --or-held: #8f6c4c; --blue: #7fb3ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 -apple-system, system-ui, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+         padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar .grp { display: flex; gap: 4px; align-items: center; }
+  .bar .grp > span { color: var(--muted); margin-right: 4px; }
+  .bar button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f6f7f9; cursor: pointer; }
+  .bar button.on { background: #1d232b; color: #fff; border-color: #1d232b; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 16px; }
+  .intro { color: var(--muted); margin: 0 0 14px; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .card h3 { margin: 0; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .card h3 small { font-weight: 400; color: var(--muted); display: block; }
+  .card ul { margin: 0; padding: 8px 12px 10px 28px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); }
+  .app { background: var(--app-bg); color: var(--app-ink); padding: 18px 20px 22px; }
+  .app pre { margin: 0; font: 17px/26px Menlo, "SF Mono", monospace; white-space: pre; }
+  .app pre.ch { font-weight: 700; font-size: 14px; line-height: 22px; }
+  .app .gap { height: 14px; }
+  .sec { display: inline-block; margin: 6px 0 6px; font: 700 15px/1 -apple-system, system-ui, sans-serif; padding: 3px 5px; border-radius: 3px; }
+  .sec.verse  { background: color-mix(in srgb, var(--verse) 24%, transparent); }
+  .sec.solo   { background: color-mix(in srgb, var(--solo) 24%, transparent); }
+
+  /* Aujourd'hui */
+  .now .c   { background: var(--chip); padding: 0 3px; margin: 0 -3px; }
+  /* A : turquoise */
+  .a .c     { background: var(--chip); padding: 0 3px; margin: 0 -3px; }
+  .a .h     { background: var(--chip-held); color: var(--ink-held); padding: 0 3px; margin: 0 -3px; }
+  /* B : orange et bleu */
+  .b .c     { color: var(--or); }
+  .b .h     { color: var(--or-held); }
+  .b .bl, .b .ar { color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp"><span>Thème</span><button data-theme="light" class="on">Clair</button><button data-theme="dark">Sombre</button></div>
+  <div class="grp"><span>Transposition</span><button data-tr="0" class="on">0</button><button data-tr="2">+2</button><button data-tr="-3">−3</button></div>
+</div>
+<div class="wrap">
+  <p class="intro">Vue musiciens de l'appli (accords affichés), même extrait dans les trois cartes. Mets la transposition à +2 pour voir la différence : aujourd'hui, <code>(Eb)</code> reste en Eb. Seules les couleurs changent : aucun caractère ne bouge, la vue chanteurs n'est pas touchée.</p>
+  <div class="grid">
+    <div class="card"><h3>Aujourd'hui<small>pour comparer</small></h3><div class="app now" data-v="now"></div>
+      <ul><li><code>(Eb)</code> en texte brut et jamais transposé</li><li><code>-&gt;</code> au-dessus des paroles surligné comme un accord</li></ul></div>
+    <div class="card"><h3>A · Turquoise<small>le surlignage actuel de l'appli, complété</small></h3><div class="app a" data-v="a"></div>
+      <ul><li>accords : fond turquoise (inchangé) ; <code>|</code> et <code>-&gt;</code> : texte normal</li><li><code>(Eb)</code> : fond et texte atténués, parenthèses comprises, transposé</li></ul></div>
+    <div class="card"><h3>B · Orange et bleu<small>comme l'éditeur de grilles</small></h3><div class="app b" data-v="b"></div>
+      <ul><li>accords : orange, sans fond ; <code>|</code> et <code>-&gt;</code> : bleu</li><li><code>(Eb)</code> : orange atténué, parenthèses comprises, transposé</li></ul></div>
+  </div>
+</div>
+<script>
+const NOTES = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const IDX = {C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const tr = (ch, n) => ch.replace(/[A-G][#b]?/g, r => NOTES[(IDX[r] + n + 120) % 12]);
+
+// Extrait : [section], puis lignes ; une ligne d'accords suivie de paroles est posée au-dessus.
+const SONG = [
+  ['sec', 'verse', 'Couplet 2'],
+  ['cl', '| Cm               | Ab', '  On reprend la route ensemble'],
+  ['cl', '                | Eb  ->', '  Vous comprenez'],
+  ['sec', 'solo', 'Interlude'],
+  ['c', '  (Eb) Bb/Eb   | Ab/Eb   Eb   |'],
+  ['gap'],
+  ['c', '| Eb   Bb/Eb   | Ab/Eb   Eb   |'],
+];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// Un « mot » d'accord → HTML selon la variante. Longueur de texte inchangée sauf transposition.
+function word(w, v, n, overLyrics) {
+  if (w === '|') return v === 'b' ? '<span class="bl">|</span>' : '|';
+  if (w === '->') {
+    if (v === 'now') return overLyrics ? '<span class="c">-&gt;</span>' : '-&gt;';
+    return v === 'b' ? '<span class="ar">-&gt;</span>' : '-&gt;';
+  }
+  const held = /^\(.+\)$/.test(w);
+  if (held) {
+    if (v === 'now') return overLyrics ? `<span class="c">${esc(w)}</span>` : esc(w);
+    return `<span class="h">(${esc(tr(w.slice(1, -1), n))})</span>`;
+  }
+  return `<span class="c">${esc(tr(w, n))}</span>`;
+}
+function line(s, v, n, overLyrics) {
+  return s.split(/(\s+)/).map(p => !p ? '' : /^\s+$/.test(p) ? p : word(p, v, n, overLyrics)).join('');
+}
+function render() {
+  const n = +document.querySelector('[data-tr].on').dataset.tr;
+  document.querySelectorAll('.app').forEach(el => {
+    const v = el.dataset.v;
+    el.innerHTML = SONG.map(([k, a, b]) =>
+      k === 'sec' ? `<div><span class="sec ${a}">[${a === 'verse' ? 'Couplet 2' : 'Interlude'}]</span></div>`
+      : k === 'gap' ? '<div class="gap"></div>'
+      : k === 'cl' ? `<pre class="ch">${line(a, v, n, true)}</pre><pre>${esc(b)}</pre>`
+      : `<pre class="ch">${line(a, v, n, false)}</pre>`).join('');
+  });
+}
+document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-theme]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.app').forEach(a => a.classList.toggle('dark', b.dataset.theme === 'dark'));
+});
+document.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tr]').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+render();
+</script>
+</body>
+</html>

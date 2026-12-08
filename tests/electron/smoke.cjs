@@ -46,6 +46,12 @@ writeFileSync(join(fixture, 'songs/Colour Song.txt'), `Colour Song\nTest Artist\
   `# Solo\n| C | G | Am | F |`,
   `# Outro\n${stanza(7)}`
 ].join('\n\n'))
+// Mesure à cheval: `->` carries on to the next part, `(Eb)` is a held chord (not played again).
+writeFileSync(join(fixture, 'songs/Cheval Song.txt'), `Cheval Song\nTest Artist\nEb\ntest\n\n` + [
+  `# Couplet 1\n| Cm               | Ab\nOn enchaine sur la suite\n                | Eb  ->\n  Vous comprenez`,
+  `[Interlude]\n  (Eb) Bb/Eb   | Ab/Eb   Eb   |\n\n| Eb   Bb/Eb   | Ab/Eb   Eb   |`,
+  `# Fin cheval\n| Eb |`
+].join('\n\n'))
 const realSong = join(root, 'songs-library/David Bowie - Space Oddity.txt')
 if (existsSync(realSong)) copyFileSync(realSong, join(fixture, 'songs/David Bowie - Space Oddity.txt'))
 process.chdir(fixture)
@@ -453,6 +459,38 @@ async function run() {
     writeFileSync(join(root, 'out/electron-smoke/section-colours-space-oddity.png'), (await admin.webContents.capturePage()).toPNG())
   }
   console.log('PASS section colours: chords mode only, per family, no layout change, admin and follower')
+
+  // Mesure à cheval: held chord `(X)` dimmed and transposed, `->` drawn like a bar line (never a chord chip).
+  await displaySong('Cheval Song', 'Fin cheval')
+  const readCheval = (win) => evaluate(win, `({
+    held: [...document.querySelectorAll('#song-lines .chord-held')].map(el => el.textContent),
+    arrowChips: [...document.querySelectorAll('#song-lines [class*="bg-primary/40"]')].filter(el => el.textContent.includes('->')).length,
+    arrows: (document.getElementById('song-lines').innerText.match(/->/g) || []).length,
+    heldBg: getComputedStyle(document.querySelector('#song-lines .chord-held')).backgroundColor,
+    chipBg: getComputedStyle(document.querySelector('#song-lines [class*="bg-primary/40"]')).backgroundColor
+  })`)
+  for (const win of [admin, follower]) {
+    const cheval = await readCheval(win)
+    assert.deepEqual(cheval.held, ['(Eb)'], 'held chord keeps its parentheses')
+    assert.equal(cheval.arrowChips, 0, 'the arrow is never highlighted as a chord')
+    assert.equal(cheval.arrows, 1, 'the arrow is still shown')
+    assert.notEqual(cheval.heldBg, cheval.chipBg, 'held chord has its own dimmed colour')
+  }
+  writeFileSync(join(root, 'out/electron-smoke/cheval-admin.png'), (await admin.webContents.capturePage()).toPNG())
+  await evaluate(admin, `fetch('/set-transpo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transpo: 2 }) })`)
+  for (const win of [admin, follower]) {
+    await waitFor(win, `[...document.querySelectorAll('#song-lines .chord-held')].map(el => el.textContent).join() === '(F)'`)
+  }
+  writeFileSync(join(root, 'out/electron-smoke/cheval-follower-transpo.png'), (await follower.webContents.capturePage()).toPNG())
+  await key(admin, 'd')
+  await waitFor(admin, `document.documentElement.classList.contains('dark')`)
+  writeFileSync(join(root, 'out/electron-smoke/cheval-dark-transpo.png'), (await admin.webContents.capturePage()).toPNG())
+  await key(admin, 'd')
+  await evaluate(admin, `fetch('/set-transpo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transpo: 0 }) })`)
+  for (const win of [admin, follower]) {
+    await waitFor(win, `[...document.querySelectorAll('#song-lines .chord-held')].map(el => el.textContent).join() === '(Eb)'`)
+  }
+  console.log('PASS mesure à cheval: held chord dimmed and transposed, arrow like a bar line, admin and follower')
 
   // Structure bar: one segment per titled section, a frame for the visible part, tap-to-jump for the scroll master only.
   await displaySong('Colour Song', 'Mystery part')
