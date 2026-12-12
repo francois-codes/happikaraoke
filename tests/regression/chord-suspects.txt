@@ -1,6 +1,6 @@
 # Lines of songs-library/ that look like chords but are parsed as lyrics (see chords.test.ts).
 # Fix the song or the parser, then refresh this file. One line: file | line | reason.
-# chord lines: 74783
+# chord lines: 74813
 Alain Bashung - Aucun expres.txt | G F#; F# | unknown chord
 Alain Chamfort - Manureva.txt | Em C/E Em | after a chord line
 Alain Souchon - Et si en plus il n'y a personne.txt | F Bbmaj7 Gm6/Bb_C | unknown chord
@@ -203,7 +203,6 @@ The Beatles - All my Loving.txt | A B E* | unknown chord
 The Beatles - Because.txt | D Ddim | after a chord line
 The Beatles - Because.txt | A A/E_C#m C#m/G# A7 A13 | unknown chord
 The Beatles - Here come the sun .txt | F#madd11 Esus4 D6 Esus4 E7 | unknown chord
-The Beatles - I will.txt | Bb Am7 Dm ( Dsus2_Dm ) | unknown chord
 The Beatles - Let it be.txt | C G F_C | unknown chord
 The Beatles - the Long and Winding Road.txt | Eb/Bb Ab Eb/G Fm7= Bb7 | unknown chord
 The Doors - Break on Through.txt | Em D Em D Em~ | unknown chord

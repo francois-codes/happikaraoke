@@ -2,6 +2,7 @@ import { parseChordToken } from '@/lib/chordToken'
 import { useStore } from '@/store'
 import { FC } from 'react'
 import { ChordLabel } from './Chord'
+import { isRehearsalMark, isTimeSignature, RehearsalMark, TimeSignature } from './MusicianNotes'
 
 function simplifyChord(content: string, guitaristMode: boolean) {
   if (!guitaristMode) return content.replace('_', ' ')
@@ -15,6 +16,21 @@ export const ChordOrWord: FC<{ content: string }> = ({ content }) => {
   const hasBar = content.startsWith('|')
   const token = parseChordToken(content.replace('|', ''))
   const { guitaristMode } = useStore()
+
+  if (isRehearsalMark(content)) {
+    return (
+      <span className="chord-font font-mono">
+        <RehearsalMark content={content} />
+      </span>
+    )
+  }
+  if (isTimeSignature(content)) {
+    return (
+      <span className="chord-font font-mono">
+        <TimeSignature value={content} />
+      </span>
+    )
+  }
 
   return (
     <span className="chord-font font-mono">
