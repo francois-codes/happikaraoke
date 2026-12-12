@@ -22,7 +22,11 @@ export const ChordOrWord: FC<{ content: string }> = ({ content }) => {
       {token ? (
         <>
           {token.chord !== null && (
-            <ChordLabel label={simplifyChord(token.chord, guitaristMode)} held={token.held} />
+            // the chip's padding is taken back on both sides: a chord takes exactly its letters' width, so the bars
+            // of the lines of an instrumental part stay aligned as written in the file
+            <span className="-mx-[4px] inline-flex">
+              <ChordLabel label={simplifyChord(token.chord, guitaristMode)} held={token.held} />
+            </span>
           )}
           {token.arrow && '->'}
         </>
