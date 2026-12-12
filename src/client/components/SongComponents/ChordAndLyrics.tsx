@@ -78,12 +78,24 @@ export function ChordsAndLyrics({
     return typeof inner === 'string' ? offset + inner.length : offset
   }, 0)
 
+  // Without the chords, the leading spaces (they only place the lyrics under their chords) are dropped:
+  // singers get the line flush left. They can span several pieces when a chord sits before the first word.
+  const skips: number[] = []
+  let atStart = !chordsEnabled
+  content.forEach((inner, index) => {
+    if (typeof inner !== 'string' || !atStart) return
+    skips[index] = inner.length - inner.trimStart().length
+    if (inner.trim() !== '') atStart = false
+  })
+
   return (
     <div className="block">
       <div className="chords-and-lyrics">
         {content.map((inner, index) =>
           typeof inner === 'string' ? (
-            <Fragment key={index}>{paintVoices(inner, offsets[index], voiceSegments)}</Fragment>
+            <Fragment key={index}>
+              {paintVoices(inner.slice(skips[index] ?? 0), offsets[index] + (skips[index] ?? 0), voiceSegments)}
+            </Fragment>
           ) : chordsEnabled ? (
             <span className="chord-card chord-font" key={index}>
               {renderContent(sanitize(inner.content))}
