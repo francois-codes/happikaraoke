@@ -3,6 +3,7 @@ import path from 'path'
 import { LineType, SongData, SongLine } from '../../types'
 import { getSessionConfig } from '../session'
 import { Chord } from './chord'
+import { isMusicianNote, isNoteLine, isRehearsalMark } from './notation'
 
 export class Song {
   filename: string
@@ -67,6 +68,13 @@ export class Song {
         }
       }
 
+      if (isNoteLine(line)) {
+        return {
+          type: LineType.Note,
+          content: line.trim().replace(/^>\s*/, '')
+        }
+      }
+
       if (line.startsWith('#') || line.startsWith('[')) {
         return {
           type: LineType.Section,
@@ -87,12 +95,24 @@ export class Song {
       }
     })
 
+    // Musician notes (`> …`) are transparent: the rules below look at the line before them.
+    const before = (index: number) => {
+      let i = index - 1
+      while (i >= 0 && songLines[i].type === LineType.Note) i--
+      return i
+    }
     const parsedLines = songLines.map((line, index) => {
+      if (line.type === LineType.Note) return line
+      const prevIndex = before(index)
+      const prevType = prevIndex >= 0 ? songLines[prevIndex].type : undefined
+      let nextIndex = index + 1
+      while (nextIndex < songLines.length && songLines[nextIndex].type === LineType.Note) nextIndex++
+      const nextType = songLines[nextIndex]?.type
       if (
         line.type === LineType.break &&
         index > 1 &&
-        songLines[index - 1].type === LineType.Lyrics &&
-        songLines[index + 1]?.type === LineType.Chords
+        prevType === LineType.Lyrics &&
+        nextType === LineType.Chords
       ) {
         return {
           type: LineType.Section,
@@ -103,7 +123,7 @@ export class Song {
       if (
         line.type === LineType.break &&
         index > 1 &&
-        songLines[index - 1].type === LineType.Chords
+        prevType === LineType.Chords
       ) {
         return {
           type: LineType.Spacer,
@@ -111,7 +131,7 @@ export class Song {
         }
       }
 
-      if (index > 1 && songLines[index - 1].type === LineType.Section) {
+      if (index > 1 && prevType === LineType.Section) {
         // a blank line right after a section title stays a blank (it becomes a visual break below), not a chord line « (...) »
         if (line.content !== '' && line.type !== LineType.break) {
           return {
@@ -121,7 +141,7 @@ export class Song {
         }
       }
 
-      if (index > 1 && songLines[index - 1].type === LineType.Chords) {
+      if (index > 1 && prevType === LineType.Chords) {
         return {
           ...line,
           type: LineType.Lyrics
@@ -150,6 +170,16 @@ export class Song {
   }
 
   private isChordLine(line: string) {
+    // `{A}  | C6 | E7 |`: the rehearsal mark in the margin is not a chord
+    const mark = line.match(/^\s*(\S+)\s+(.*)$/)
+    if (mark && isRehearsalMark(mark[1])) return this.isChordLine(mark[2])
+    // musician note at the end of an unbarred chord line, `Am  D   (guitare seule)`: not part of the chords,
+    // as long as what is left is clearly chords (a bar line or two chords)
+    const note = line.match(/^(.*\S)\s+(\([^()]*\))\s*$/)
+    if (note && isMusicianNote(note[2]) && !line.trim().startsWith('|')) {
+      const rest = note[1].trim().split(/\s+/)
+      if (rest.includes('|') || rest.filter((w) => Chord.CHORD_REGEX.test(w)).length >= 2) return this.isChordLine(note[1])
+    }
     const forTokens = line.replace('_', '|').replace(/\(|\)/g, '')
     const words = forTokens.split(/\s+/).filter(Boolean)
     if (words.length === 0) return false

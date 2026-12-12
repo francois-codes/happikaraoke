@@ -5,6 +5,7 @@ import { BreakLine } from './BreakLine'
 import { ChordsAndLyrics } from './ChordAndLyrics'
 import { ChordLine } from './ChordLine'
 import { Lyrics } from './Lyrics'
+import { NoteLine } from './MusicianNotes'
 import { Section } from './Section'
 import { Spacer } from './Spacer'
 
@@ -38,6 +39,9 @@ export const SongLine: FC<SongLineData> = ({ type, content, voiceSegments, secti
 
     case LineType.ChordsAndLyrics:
       return <ChordsAndLyrics content={content as ChordsAndLyricsContent} voiceSegments={voiceSegments} />
+
+    case LineType.Note:
+      return <NoteLine content={content as string} />
 
     case LineType.Lyrics:
       return <Lyrics content={content as string} voiceSegments={voiceSegments} />
