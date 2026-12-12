@@ -1,6 +1,6 @@
 # Lines of songs-library/ that look like chords but are parsed as lyrics (see chords.test.ts).
 # Fix the song or the parser, then refresh this file. One line: file | line | reason.
-# chord lines: 74852
+# chord lines: 74783
 Alain Bashung - Aucun expres.txt | G F#; F# | unknown chord
 Alain Chamfort - Manureva.txt | Em C/E Em | after a chord line
 Alain Souchon - Et si en plus il n'y a personne.txt | F Bbmaj7 Gm6/Bb_C | unknown chord

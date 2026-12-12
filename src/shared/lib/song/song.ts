@@ -112,7 +112,8 @@ export class Song {
       }
 
       if (index > 1 && songLines[index - 1].type === LineType.Section) {
-        if (line.content !== '') {
+        // a blank line right after a section title stays a blank (it becomes a visual break below), not a chord line « (...) »
+        if (line.content !== '' && line.type !== LineType.break) {
           return {
             ...line,
             type: LineType.Chords
