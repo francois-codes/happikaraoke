@@ -268,3 +268,58 @@
 }
 .voice-chip { font-size: 0.75em; vertical-align: 0.1em; }
 .voice-info { font-size: 0.7em; font-weight: 400; opacity: 0.7; }
+
+/* Musician notation (signatures, notes): only shown with the chords. Soft honey, quieter than the solo yellow. */
+:root { --musician-note: #93701f; } /* ochre on the light theme */
+.dark { --musician-note: #c9a14f; } /* honey on the dark theme */
+.time-signature {
+  /* fraction written « 2⁄4 »: the 2 up left, the 4 down right, a bar at 45° between them, centred on the chord chip */
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  position: relative;
+  top: -0.3em;
+  line-height: 0.85;
+  font-weight: 800;
+  color: var(--musician-note);
+}
+.time-signature > span { font-size: 1em; }
+.time-signature > span:first-child { grid-area: 1 / 1; }
+.time-signature > span:last-child { grid-area: 2 / 2; }
+.time-signature::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5em;
+  border-top: 0.12em solid currentColor;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.musician-note { color: var(--musician-note); font-style: italic; font-weight: 400; }
+.musician-note--section { font-size: 0.7em; }
+/* the part title has a coloured background that spills 0.25em around it: keep the signature and the note clear of it */
+.song-section > .musician-note--section,
+.song-section > .time-signature { margin-left: 0.5em; }
+.musician-note-line {
+  color: var(--musician-note);
+  font-style: italic;
+  font-size: 2.2vmin;
+  border-left: 0.4vmin solid var(--musician-note);
+  background: color-mix(in srgb, var(--musician-note) 12%, transparent);
+  padding: 0.3vmin 1.2vmin;
+  /* chords above lyrics are drawn 3.5vmin above their line (.chord-card): leave them room under the banner */
+  margin: 0.6vmin 0 4.5vmin;
+  width: fit-content;
+}
+.rehearsal-mark {
+  /* `{A}`: 3 columns wide like the text it replaces, so the bars of the next lines stay aligned */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3ch;
+  font-weight: 800;
+  color: var(--musician-note);
+  border: 0.12em solid var(--musician-note);
+  border-radius: 0.15em;
+  line-height: 1.15;
+}

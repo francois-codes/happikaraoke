@@ -3,6 +3,7 @@ import { useSong } from '@/lib/useSong'
 import { useDispatch, useStore } from '@/store'
 import { socket } from '@/utils/socket'
 import { songChanged, songFileChanged, transpoChanged } from '@shared/messages/song'
+import { isMusicianNote } from '@shared/lib/song/notation'
 import { detectVoices, enterSection, segmentLyricLine, type VoiceState } from '@shared/lib/song/voices'
 import { LineType } from '@shared/types'
 import { useMemo, useRef } from 'react'
@@ -20,6 +21,17 @@ function stringToIndexedObjects(str: string) {
 
   for (let i = 0; i < str.length; i++) {
     const c = str[i]
+    // `(guitare seule)`: a musician note stays one piece, spaces included
+    if (c === '(' && currentWord === '') {
+      const end = str.indexOf(')', i)
+      const group = end > i ? str.slice(i, end + 1) : ''
+      if (group && !group.slice(1).includes('(') && isMusicianNote(group)) {
+        result.push({ index: startIndex === -1 ? i : startIndex, content: group })
+        startIndex = -1
+        i = end
+        continue
+      }
+    }
     if (c === '_') {
       if (currentWord !== '') {
         result.push({
