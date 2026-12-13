@@ -48,7 +48,7 @@ Songs parsed from text files → **all chords correctly flagged/recognized**. No
 
 **Invariant**
 
-Lyrics layout is **identical** across admin and all viewers, regardless of screen size. Toggling chords ON/OFF **never shifts** visible lyrics/sections.
+Lyrics layout is **identical** across admin and all viewers, regardless of screen size. Toggling chords ON/OFF **never shifts** visible lyrics/sections, with one exception: without the chords, the leading spaces of a lyric line (they only place the lyrics under their chords) are dropped, so the singers' lines start flush left. Lines move sideways only; sections and line order stay put.
 
 **Relevant code**
 

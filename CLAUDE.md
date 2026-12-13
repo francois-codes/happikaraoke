@@ -28,7 +28,7 @@ npm run build                  # full release build (client + server + electron-
 ## Golden invariants (see [INVARIANTS.md](INVARIANTS.md))
 
 1. **Chord parsing**: every chord in a song `.txt` is recognized; never regress the parser.
-2. **Display consistency**: lyrics layout identical on admin and all viewers; toggling chords never shifts lyrics.
+2. **Display consistency**: lyrics layout identical on admin and all viewers; toggling chords never shifts lyrics (except: lyrics-only drops a line's leading spaces, flush left for singers).
 3. **Scroll sync**: admin scroll/next/prev followed instantly by all viewers, no stuck state or desync.
 4. **Admin responsiveness**: admin navigation always fluid.
 
