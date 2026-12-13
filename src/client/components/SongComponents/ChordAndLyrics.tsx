@@ -3,6 +3,7 @@ import { useStore } from '@/store'
 import type { VoiceSegment } from '@shared/lib/song/voices'
 import { Fragment, useCallback } from 'react'
 import { ChordLabel } from './Chord'
+import { InlineNote, isMusicianNote, isRehearsalMark, isTimeSignature, RehearsalMark, TimeSignature } from './MusicianNotes'
 import { paintVoices } from './VoiceText'
 
 function simplifyChord(content: string, guitaristMode: boolean) {
@@ -48,6 +49,9 @@ export function ChordsAndLyrics({
 
   const renderContent = useCallback(
     (content: string) => {
+      if (isMusicianNote(content)) return <InlineNote content={content} />
+      if (isRehearsalMark(content)) return <RehearsalMark content={content} />
+      if (isTimeSignature(content)) return <TimeSignature value={content} />
       if (content === '|' || content.includes('/4') || content.includes('/8')) return <>{content}</>
       if (content.startsWith('|')) {
         return (

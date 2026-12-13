@@ -16,7 +16,9 @@ export enum LineType {
   visualBreak = 'visualBreak',
   break = 'break',
   Tab = 'tab',
-  ChordsAndLyrics = 'chordsAndLyrics'
+  ChordsAndLyrics = 'chordsAndLyrics',
+  /** `> guitare seule, puis batterie`: instruction for the musicians on its own line, hidden from singers. */
+  Note = 'note'
 }
 
 export interface SongLine {
