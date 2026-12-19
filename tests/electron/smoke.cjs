@@ -397,6 +397,48 @@ async function run() {
     'the shared flags file is not listed as a song')
   console.log('PASS grid flags: admin P marks with section, undo, guest refused, list, cleared on edit')
 
+  // "Noter un morceau": N opens a field (admin only); typed letters never reach the app's shortcuts (P, R, T…);
+  // Enter saves the note in the songs folder; the guest's scroll and song are untouched; "Annuler" removes it.
+  const notesPath = join(fixture, 'songs/.morceaux-a-ajouter.json')
+  const readNotes = () => existsSync(notesPath) ? JSON.parse(readFileSync(notesPath, 'utf8')).notes : []
+  await key(follower, 'n')
+  await delay(300)
+  assert.equal(await evaluate(follower, `!!document.querySelector('[data-song-note-input]')`), false, 'a guest cannot open the note field')
+  const followerTopBefore = await evaluate(follower, `document.getElementById('scroll-container').scrollTop`)
+  // the grid-flags step leaves the settings menu open: close it, and let the P message go away
+  if (await evaluate(admin, `!!document.querySelector('[data-radix-popper-content-wrapper]')`)) await key(admin, 'Escape')
+  await waitFor(admin, `!document.querySelector('[data-radix-popper-content-wrapper]') && !document.querySelector('[data-grid-flag-message]')`, 8000)
+  await key(admin, 'n')
+  await waitFor(admin, `document.activeElement?.matches('[data-song-note-input]')`)
+  for (const ch of 'pr tq stromae') {
+    admin.webContents.sendInputEvent({ type: 'keyDown', keyCode: ch })
+    admin.webContents.sendInputEvent({ type: 'char', keyCode: ch })
+    admin.webContents.sendInputEvent({ type: 'keyUp', keyCode: ch })
+  }
+  await waitFor(admin, `document.querySelector('[data-song-note-input]').value === 'pr tq stromae'`)
+  await delay(500)
+  assert.equal(readFlags().length, 0, 'typing p in the note field does not flag the grid')
+  assert.equal(await evaluate(admin, `!!document.querySelector('[data-grid-flag-message]')`), false, 'no grid flag message')
+  assert.equal(await evaluate(admin, `document.body.innerText.includes('Scroll musicien')`), false, 'typing s does not open the settings')
+  assert.equal(await evaluate(admin, `document.activeElement?.matches('[data-song-note-input]')`), true, 'the field keeps the focus')
+  admin.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Return' })
+  admin.webContents.sendInputEvent({ type: 'char', keyCode: '\r' })
+  admin.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Return' })
+  await waitFor(admin, `document.querySelector('[data-song-note-message]')?.textContent.includes('pr tq stromae')`)
+  let notes = readNotes()
+  assert.equal(notes.length, 1)
+  assert.equal(notes[0].text, 'pr tq stromae')
+  assert.equal(notes[0].playing, 'Second Song', 'the song playing is kept for context')
+  await waitFor(admin, `!document.querySelector('[data-song-note-input]')`)   // the field closes after saving (after its animation)
+  assert.equal(await evaluate(follower, `document.getElementById('scroll-container').scrollTop`), followerTopBefore, 'the guest did not move')
+  writeFileSync(join(root, 'out/electron-smoke/song-note.png'), (await admin.webContents.capturePage()).toPNG())
+  await clickText(admin, 'Annuler')
+  await waitFor(admin, `document.querySelector('[data-song-note-message]')?.textContent === 'Note supprimée'`)
+  assert.equal(readNotes().length, 0, 'Annuler removes the note')
+  assert.ok(!(await evaluate(admin, `fetch('/songs').then(r => r.json()).then(d => d.songs.some(s => s.filename.startsWith('.morceaux')))`)),
+    'the notes file is not listed as a song')
+  console.log('PASS song notes: admin N notes a song without touching shortcuts or guests, undo, guest refused')
+
   mkdirSync(join(root, 'out/electron-smoke'), { recursive: true })
   await displaySong('Colour Song', 'Mystery part')
   const readBars = (win) => evaluate(win, `new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {

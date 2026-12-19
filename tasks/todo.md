@@ -1,3 +1,18 @@
+# Noter un morceau à ajouter (touche N) — implémenté
+
+Objectif (demande de Louis, 2026-12-19) : en live, noter vite un morceau demandé qu'on n'a pas, même mal orthographié ; le retoucher ensuite avant qu'il entre dans la liste des morceaux à ajouter. Choix de Louis : retouche dans Tabmania, liste finale = « Demandes des invités » de Tabmania, touche N.
+- [x] `src/shared/lib/data/songNotes.ts` (+ `songNotesFile.ts`) : `.morceaux-a-ajouter.json` dans le dossier des chansons, écrit par l'appli seule (écriture atomique, comme `.grilles-a-corriger.json`), exclu de la liste des chansons.
+- [x] Endpoints admin `POST /song-notes/add` et `/song-notes/remove` (`src/shared/endpoints/songNotes.ts`).
+- [x] `SongNoteButton` : touche N (admin, pas pendant une saisie ni une autre fenêtre), bouton dans l'en-tête sur écran large (≥ 1280 px ; l'en-tête doit tenir sur un iPad), champ libre, Entrée enregistre, message « Noté : … » avec Annuler. Les touches tapées dans le champ sont arrêtées en phase de capture : P, S, R, T, flèches… ne se déclenchent pas.
+- [x] Tabmania (`~/dev/tabmania`, hors de ce dépôt) : section « À vérifier · noté en live » en haut de « Demandes des invités » (⌘P), champs artiste / titre, suggestions iTunes Search, Valider (Entrée) → demande « noté en live » (`editeur-donnees/notes-live.json`), ✕ = supprimer, Annuler.
+
+## What I tested
+
+- `npm run typecheck` OK ; `npm run test:regression` 85/85 (4 nouveaux tests `song-notes.test.ts`).
+- `npm run test:electron` OK en entier (nouvelle étape « song notes » : invité refusé, N ouvre le champ, « pr tq stromae » tapé sans marquer la grille ni ouvrir les réglages, Entrée enregistre avec la chanson en cours, l'invité ne bouge pas, Annuler supprime, fichier pas listé comme chanson). Deux passages précédents avaient échoué sur des étapes sans rapport (alignement des fenêtres, fenêtre chanteuse), puis réussi.
+- Tabmania sur une copie des données (port 8779) : notes affichées, suggestion iTunes choisie, Entrée valide, la demande apparaît « noté en live », grille existante reconnue (✓ Dalida), Annuler la validation, ✕ puis remettre.
+- Non fait : `test:champion`, vrai serveur Tabmania (port 8777) pas relancé, pas d'essai pendant un vrai live.
+
 # Mon retour (table XR18) façon MX-Q — implémenté (sans vu-mètres)
 
 Objectif (demande de Louis, 2026-12-07/08) : chaque musicien règle son propre retour (bus aux mono de la XR18) depuis son iPad, dans HappiKaraoke, comme MX-Q. Prototype validé : `tasks/mockups/mon-retour-ipad.html` (en ligne : https://claude.ai/artifact/UhSQYULhZAR17izYwiBDGU).

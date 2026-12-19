@@ -8,6 +8,7 @@ import { fetchGridEditorStatus, importUltimateGuitar } from './gridEditor'
 import { getCoverImage, setCover } from './cover'
 import { fetchMixerSettings, fetchMixerState, fetchMixerStatus, setMixerLevelEndpoint, updateMixerSettingsEndpoint, watchMixerMetersEndpoint } from './mixer'
 import { fetchGridFlags, flagSong, setGridFlagNoteEndpoint, undoFlagSong, unflagSong } from './gridFlags'
+import { addSongNoteEndpoint, removeSongNoteEndpoint } from './songNotes'
 import {
   cancelSoireeEndpoint,
   createLiveFromLog,
@@ -54,6 +55,8 @@ export const endpoints = [
   unflagSong,
   setGridFlagNoteEndpoint,
   fetchGridFlags,
+  addSongNoteEndpoint,
+  removeSongNoteEndpoint,
   fetchCurrentSoiree,
   startSoireeEndpoint,
   stopSoireeEndpoint,
