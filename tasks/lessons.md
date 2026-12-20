@@ -29,3 +29,9 @@
 **Root cause:** After a context reset, wrote the closing message and recap in English, following the language of the code and system instructions instead of the user's.
 **Prevention:** Always write to Louis in French (messages, recaps, questions, buttons), whatever the language of the code or docs. Commit messages keep the repo convention.
 **Example:** ❌ "Merged: Mes chansons is now part of Data Karaoké…" → ✅ « C'est fusionné : Mes chansons fait maintenant partie de Data Karaoké… »
+
+## Mistake 9: Said every letter shortcut was taken from a raw grep count
+
+**Root cause:** Counted `KEYS.<letter>` occurrences in `src/client`, which included the label table in `consts.ts` (`[KEYS.p]: 'P'`) and shortcuts that need ⌘ or Ctrl. Concluded "all single letters are taken" and proposed ⇧N without checking.
+**Prevention:** To find a free shortcut, list the real `keyboardShortcut`/`key:` registrations outside `consts.ts`, with their modifiers, and name the free letters before proposing one.
+**Example:** ❌ « toutes les lettres seules sont prises, donc ⇧N » → ✅ « prises seules : A D O P Q R S T ; libres : B C E F G H J L M N V W X Z ; je propose M ».

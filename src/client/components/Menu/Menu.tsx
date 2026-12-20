@@ -10,6 +10,7 @@ import { Transpose } from '../Settings/Transpose'
 import { SoireeButton } from '../Soiree/SoireeButton'
 import { ScrollMasterButton } from '../Settings/ScrollMasterButton'
 import { MixerButton } from '../Mixer/MixerButton'
+import { SongNoteButton } from '../SongNotes/SongNoteButton'
 
 export const Menu: FC = () => {
   const { currentSong, isAdmin } = useStore()
@@ -34,6 +35,7 @@ export const Menu: FC = () => {
         {isAdmin && <SoireeButton />}
         {isAdmin && !!window.electron && <SessionQueueButton />}
         {isAdmin && <Transpose />}
+        {isAdmin && <SongNoteButton />}
         {!isAdmin && <Suggestion />}
         <QrCode />
         {isAdmin && <ScrollMasterButton />}

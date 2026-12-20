@@ -1,6 +1,7 @@
 import { sessionLog } from '@shared/db/schema'
 import { readdirSync } from 'fs'
 import { GRID_FLAGS_FILES } from './gridFlagsFile'
+import { SONG_NOTES_FILES } from './songNotesFile'
 import { Search } from '../search'
 import { getSessionConfig } from '../session'
 import { Song } from '../song/song'
@@ -14,7 +15,7 @@ const getSongFiles = () => {
 }
 
 // `images` holds the cover images (see coverImages.ts), not songs.
-const EXCLUDED_FILES = ['.DS_Store', '_old', '.', '..', 'Icon', 'images', ...GRID_FLAGS_FILES]
+const EXCLUDED_FILES = ['.DS_Store', '_old', '.', '..', 'Icon', 'images', ...GRID_FLAGS_FILES, ...SONG_NOTES_FILES]
 
 export function getAllSongs(opts: { withKey?: boolean } = { withKey: false }) {
   return getSongFiles()
