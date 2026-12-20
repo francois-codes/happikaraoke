@@ -1,3 +1,14 @@
+# Bouton Rechercher dans l'en-tête — implémenté
+
+Objectif (retour de Louis 8.4, 2026-12-18) : un bouton Rechercher en plus de la touche `#` (@ sur le clavier) et de ⌘K. ⌘K existait déjà (`CommandMenu`), il ne manquait que le bouton.
+- [x] `src/client/components/Menu/SearchButton.tsx` (loupe, admin, premier bouton de l'en-tête) : ouvre la même fenêtre de recherche (`suggestionOpen`). Grands écrans seulement (`xl`) : sur une largeur d'iPad l'en-tête déborde, comme pour le bouton de la touche N.
+
+## What I tested
+
+- `npm run typecheck` OK ; `npm run test:regression` OK.
+- `npm run test:electron` OK en entier (28 PASS) : bouton absent à 820 px (l'en-tête tient toujours), visible à 1440 px, le clic ouvre la recherche avec le curseur dans le champ, Échap la ferme. Capture : `out/electron-smoke/search-button.png`.
+- Louis, dans HappiKaraoke Test (avec la touche N et le lot réseau) : OK (2026-12-20).
+
 # Mon retour (table XR18) façon MX-Q — implémenté (sans vu-mètres)
 
 Objectif (demande de Louis, 2026-12-07/08) : chaque musicien règle son propre retour (bus aux mono de la XR18) depuis son iPad, dans HappiKaraoke, comme MX-Q. Prototype validé : `tasks/mockups/mon-retour-ipad.html` (en ligne : https://claude.ai/artifact/UhSQYULhZAR17izYwiBDGU).

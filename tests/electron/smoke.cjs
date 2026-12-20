@@ -619,6 +619,20 @@ async function run() {
   writeFileSync(join(root, 'out/electron-smoke/menu-admin.png'), (await admin.webContents.capturePage()).toPNG())
   await key(admin, 'Escape')
   assert.ok(await evaluate(admin, `!!document.querySelector('header #scroll-master')`), 'scroll master is in the header')
+  // Search button (wide screens only): opens the song search like ⌘K.
+  assert.equal(await evaluate(admin, `getComputedStyle(document.querySelector('header [data-search-button]')).display`), 'none',
+    'no search button on an iPad-wide window')
+  await waitFor(admin, `!document.querySelector('[data-radix-popper-content-wrapper]')`)
+  admin.setSize(1440, 900)
+  await waitFor(admin, `getComputedStyle(document.querySelector('header [data-search-button]')).display !== 'none'`)
+  await evaluate(admin, `document.querySelector('header [data-search-button]').click()`)
+  await waitFor(admin, `!!document.querySelector('[role="dialog"] [cmdk-input]')`)
+  assert.equal(await evaluate(admin, `document.activeElement?.hasAttribute('cmdk-input') ?? false`), true, 'the search field has focus')
+  await key(admin, 'Escape')
+  await waitFor(admin, `!document.querySelector('[role="dialog"] [cmdk-input]')`)
+  writeFileSync(join(root, 'out/electron-smoke/search-button.png'), (await admin.webContents.capturePage()).toPNG())
+  admin.setSize(820, 1120)
+  console.log('PASS search button opens the song search (wide screens), hidden on an iPad-wide window')
 
   const singer = new BrowserWindow({ width: 420, height: 900, show: true,
     webPreferences: { partition: 'smoke-singer', backgroundThrottling: false } })
