@@ -59,7 +59,7 @@ export function GridFlagsList(): ReactElement {
                 <div className="flex flex-col gap-1 min-w-0 flex-1">
                   <p className="text-sm font-medium">{flag.title}</p>
                   <p className="text-xs">
-                    {formatDate(flag.markedAt, 'yyyy-MM-dd HH:mm')} · {flag.sections.map((s) => s.name).join(', ')}
+                    {formatDate(flag.markedAt, 'yyyy-MM-dd HH:mm')} · {flag.sections.map((s) => (s.by ? `${s.name} (objection de ${s.by})` : s.name)).join(', ')}
                   </p>
                   <input
                     className="text-xs rounded border border-input bg-background px-2 py-1"

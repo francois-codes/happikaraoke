@@ -15,6 +15,8 @@ export { GRID_FLAGS_FILE, GRID_FLAGS_FILES } from './gridFlagsFile'
 export interface GridFlagSection {
   name: string
   markedAt: string
+  /** Name of the musician who raised an objection from their iPad (absent: the admin's P key). */
+  by?: string
 }
 
 export interface GridFlag {
@@ -75,7 +77,7 @@ function currentHash(folder: string, file: string): string | null {
 function isSection(value: unknown): value is GridFlagSection {
   if (typeof value !== 'object' || value === null) return false
   const v = value as Record<string, unknown>
-  return typeof v.name === 'string' && typeof v.markedAt === 'string'
+  return typeof v.name === 'string' && typeof v.markedAt === 'string' && (v.by === undefined || typeof v.by === 'string')
 }
 
 function isGridFlag(value: unknown): value is GridFlag {
@@ -119,7 +121,13 @@ export interface AddGridFlagResult {
 }
 
 /** Flags a song (or adds a section to its existing flag). Throws if the song file is missing. */
-export function addGridFlag(folder: string, title: string, sectionName: string | null, now: Date = new Date()): AddGridFlagResult {
+export function addGridFlag(
+  folder: string,
+  title: string,
+  sectionName: string | null,
+  now: Date = new Date(),
+  by?: string
+): AddGridFlagResult {
   const file = resolveSongFile(folder, title)
   if (!file) throw new Error(`Grille introuvable : ${title}`)
   const hash = currentHash(folder, file)
@@ -127,6 +135,7 @@ export function addGridFlag(folder: string, title: string, sectionName: string |
 
   const markedAt = now.toISOString()
   const section: GridFlagSection = { name: sectionName?.trim() || 'Section inconnue', markedAt }
+  if (by?.trim()) section.by = by.trim()
   const flags = readGridFlags(folder)
   const existing = flags.find((f) => f.file === file && f.hash === hash)
   if (existing) {
@@ -148,6 +157,13 @@ export function undoGridFlag(folder: string, file: string, markedAt: string): vo
   if (!flag) return
   flag.sections = flag.sections.filter((s) => s.markedAt !== markedAt)
   writeGridFlags(folder, flag.sections.length ? flags : flags.filter((f) => f !== flag))
+}
+
+/** Undoes a musician's objection: only a mark raised by `by` can be removed this way. */
+export function undoGridObjection(folder: string, file: string, markedAt: string, by: string): void {
+  const flag = readGridFlags(folder).find((f) => f.file === nfc(file))
+  if (!flag?.sections.some((s) => s.markedAt === markedAt && s.by === by.trim())) return
+  undoGridFlag(folder, file, markedAt)
 }
 
 export function removeGridFlag(folder: string, file: string): void {

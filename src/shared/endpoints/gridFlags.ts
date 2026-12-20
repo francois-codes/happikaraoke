@@ -91,3 +91,61 @@ export const fetchGridFlags = createEndpoint<unknown, GridFlag[]>({
     }
   }
 })
+
+/** Name of a user of the open session (guest or admin), or null. */
+async function sessionUserName(userId: number): Promise<string | null> {
+  const { getUser } = await import('@shared/lib/users')
+  const user = await getUser(Number(userId))
+  return user?.name ?? null
+}
+
+interface ObjectionBody {
+  userId: number
+  title: string
+  section: string | null
+}
+
+/**
+ * "Objection votre honneur": a musician flags the current grid from their iPad, while playing.
+ * Same list as the admin's P key, with the musician's name; every screen is told (musicians show the image).
+ */
+export const raiseGridObjection = createEndpoint<ObjectionBody, AddGridFlagResult | ErrorBody>({
+  method: 'post',
+  url: '/grid-flags/objection',
+  handler: async (req, res) => {
+    const { addGridFlag } = await import('@shared/lib/data/gridFlags')
+    const { getSessionConfig } = await import('@shared/lib/session')
+    const { gridObjection } = await import('@shared/messages/gridFlags')
+    const { userId, title, section } = req.body
+    const name = await sessionUserName(userId)
+    if (!name) {
+      res.status(403).json({ message: 'Pas dans cette session' })
+      return
+    }
+    try {
+      const result = addGridFlag(getSessionConfig().songsFolder, title, section, new Date(), name)
+      gridObjection.server.emit({ userId: Number(userId), name, title, section })
+      res.status(200).json(result)
+    } catch (e) {
+      res.status(400).json({ message: e instanceof Error ? e.message : String(e) })
+    }
+  }
+})
+
+/** Undoes one's own objection (the « Annuler » shown to the musician for a few seconds). */
+export const undoGridObjectionEndpoint = createEndpoint<{ userId: number; file: string; markedAt: string }, { ok: true } | ErrorBody>({
+  method: 'post',
+  url: '/grid-flags/objection-undo',
+  handler: async (req, res) => {
+    const { undoGridObjection } = await import('@shared/lib/data/gridFlags')
+    const { getSessionConfig } = await import('@shared/lib/session')
+    const { userId, file, markedAt } = req.body
+    const name = await sessionUserName(userId)
+    if (!name) {
+      res.status(403).json({ message: 'Pas dans cette session' })
+      return
+    }
+    undoGridObjection(getSessionConfig().songsFolder, file, markedAt, name)
+    res.status(200).json({ ok: true })
+  }
+})
