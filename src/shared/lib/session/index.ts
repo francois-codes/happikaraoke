@@ -6,8 +6,8 @@ import { UserType } from '@shared/types'
 import type { ScrollSnapshot, ScrollSnapshotInput } from '@shared/types/scroll'
 import type { CoverState } from '@shared/types/cover'
 import { scrollControlState } from '@shared/messages/scroll'
+import { getNetworkAddress, guestBaseUrl } from '@shared/lib/network/address'
 
-import ip from 'ip'
 export interface ScrollControlSnapshot {
   primaryAdminUserId: number | null
   activeScrollMasterUserId: number | null
@@ -17,7 +17,8 @@ export interface SessionConfig {
   currentSong?: string
   transpo: number
   songsFolder: string
-  hostUrl: string
+  /** Guests' base URL, computed each time it is read (Bonjour name, else IP); '' when there is no network. */
+  readonly hostUrl: string
   scrollControl?: ScrollControlSnapshot | null
   scrollSnapshot?: ScrollSnapshot | null
   /** Cover image currently shown to guests (null = none). */
@@ -37,10 +38,13 @@ export interface SessionWithCount extends Session {
 const sessionConfig: SessionConfig = {
   transpo: 0,
   songsFolder: '',
-  hostUrl: `http://${ip.address()}:${config.PORT}`
+  // Never frozen at start-up: the Wi-Fi may come up after the app, or change during a live.
+  get hostUrl(): string {
+    return guestBaseUrl(getNetworkAddress(config.PORT)) ?? ''
+  }
 }
 
-export const setSessionConfig = (config: Partial<SessionConfig>) => {
+export const setSessionConfig = (config: Partial<Omit<SessionConfig, 'hostUrl'>>) => {
   Object.assign(sessionConfig, config)
 }
 
