@@ -1,3 +1,19 @@
+# Réseau : adresse recalculée, nom .local, web app d'écran d'accueil — implémenté
+
+Objectif (Louis, 2026-12-19) : des iPads qui rejoignent toujours la même adresse (routeur GL.iNet ou partage du Pixel), sans `127.0.0.1` figé au lancement, et une icône plein écran sur ses iPads. Doit aussi marcher sans réglage chez n'importe qui (future version freeware).
+- [x] `src/shared/lib/network/address.ts` : IP recalculée à chaque demande (Wi-Fi `en0` d'abord ; jamais 127.0.0.1, 169.254.x.x, VPN/Docker), nom Bonjour `scutil --get LocalHostName` + `.local`. `hostUrl` de la session devient calculé à la lecture (plus de module `ip` figé au démarrage).
+- [x] Endpoint `GET /network-address`.
+- [x] QR code : redemande l'adresse à l'ouverture puis toutes les 3 s ; sélecteur « Nom de l'ordinateur / Adresse IP » au-dessus du code (le choix affiché en surbrillance, demande de Louis), phrase d'aide sous l'adresse ; « Pas de réseau » au lieu d'un code mort.
+- [x] Web app : `src/client/public/manifest.webmanifest` (plein écran `standalone`), icônes opaques 180/192/512 tirées de `build/icon.png`, balises Apple dans `index.html` (+ `manifest-src` dans la CSP).
+
+## What I tested
+
+- `npm run typecheck` OK ; `npm run test:regression` 86/86 (5 nouveaux tests `network-address.test.ts` : pas de réseau, Wi-Fi prioritaire sur VPN/Docker, partage de connexion, nom Bonjour).
+- `npm run test:electron` OK en entier ; l'étape QR vérifie l'adresse par le nom, le passage à l'IP et retour, jamais 127.0.0.1, manifest et icône servis. Capture : `out/electron-smoke/qr-dark.png` (`http://Louiss-MacBook-Pro.local:18081/join`).
+- `Louiss-MacBook-Pro.local` résolu sur le Mac ; le serveur écoute en IPv4 et IPv6.
+- Louis, sur un vrai iPad (2026-12-20) : QR code par le nom, ajout à l'écran d'accueil (icône), plein écran, reprise de la session après fermeture, changement de réseau (adresse mise à jour) : tout OK.
+- Non fait : nom `.local` sur le routeur GL.iNet (pas sous la main) ; l'adresse IP reste en secours.
+
 # Mon retour (table XR18) façon MX-Q — implémenté (sans vu-mètres)
 
 Objectif (demande de Louis, 2026-12-07/08) : chaque musicien règle son propre retour (bus aux mono de la XR18) depuis son iPad, dans HappiKaraoke, comme MX-Q. Prototype validé : `tasks/mockups/mon-retour-ipad.html` (en ligne : https://claude.ai/artifact/UhSQYULhZAR17izYwiBDGU).

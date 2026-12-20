@@ -6,9 +6,17 @@
   <title>HappiKaraoke</title>
   <link rel="icon" href="assets/icon.ico" type="image/x-icon" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Home-screen web app (iPad / iPhone: Share → Add to Home Screen): icon, name, full screen without the URL bar -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HappiKaraoke" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="theme-color" content="#8ab2b2" />
   <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; connect-src *; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+    content="default-src 'self'; connect-src *; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'" />
 
 </head>
 

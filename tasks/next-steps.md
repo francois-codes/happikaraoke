@@ -30,7 +30,7 @@
    - Add an “invariant-safe change checklist” for new contributors touching chords, display, or scroll code paths.
 
 
-6. **URL fixe pour rejoindre la session (routeur offline habituel)** — _à faire plus tard (noté le 2026-11-28)_
+6. **URL fixe pour rejoindre la session (routeur offline habituel)** — _pistes A (nom `.local`) et C (IP recalculée, jamais 127.0.0.1) faites le 2026-12-19, branche `feat/reseau-local` ; web app d'écran d'accueil aussi (point 8.3, plein écran). Essayé sur vrai iPad le 2026-12-20 ; reste : le nom `.local` sur le GL.iNet._
 
    Besoin : avec le même routeur offline, toujours la même URL, pour que les iPads se reconnectent direct (favori / écran d'accueil) sans rescanner le QR.
 

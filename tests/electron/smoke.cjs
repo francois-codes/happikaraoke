@@ -538,6 +538,27 @@ async function run() {
   await key(admin, 'q')
   await waitFor(admin, `document.body.innerText.includes('Rejoindre la session') && !!document.querySelector('[role="dialog"] svg[height="256"]')`)
   writeFileSync(join(root, 'out/electron-smoke/qr-dark.png'), (await admin.webContents.capturePage()).toPNG())
+  // Address asked when the QR code opens: Bonjour name (or IP), never 127.0.0.1; the IP is offered as a fallback.
+  const net = await evaluate(admin, `fetch('/network-address').then(r => r.json())`)
+  const qrUrl = await evaluate(admin, `document.querySelector('[data-qr-url]')?.textContent ?? ''`)
+  assert.ok(!qrUrl.includes('127.0.0.1') && !qrUrl.includes('localhost'), `QR address reachable by guests: ${qrUrl}`)
+  if (net.ip) {
+    assert.equal(qrUrl, `http://${net.localName ?? net.ip}:18081/join`)
+    const checked = () => evaluate(admin, `document.querySelector('[data-qr-kind][aria-checked="true"]').dataset.qrKind`)
+    assert.equal(await checked(), net.localName ? 'name' : 'ip', 'the selector shows which address the code holds')
+    if (net.localName) {
+      await evaluate(admin, `document.querySelector('[data-qr-kind="ip"]').click()`)
+      await waitFor(admin, `document.querySelector('[data-qr-url]').textContent === ${JSON.stringify(`http://${net.ip}:18081/join`)}`)
+      assert.equal(await checked(), 'ip')
+      await evaluate(admin, `document.querySelector('[data-qr-kind="name"]').click()`)
+      await waitFor(admin, `document.querySelector('[data-qr-url]').textContent === ${JSON.stringify(qrUrl)}`)
+      assert.equal(await checked(), 'name')
+    }
+  }
+  // Home-screen web app: manifest and icon are served to guests.
+  const manifest = await evaluate(admin, `fetch('/manifest.webmanifest').then(r => r.ok ? r.json() : null)`)
+  assert.equal(manifest?.display, 'standalone')
+  assert.ok(await evaluate(admin, `fetch('/apple-touch-icon.png').then(r => r.ok && r.headers.get('content-type').startsWith('image/png'))`))
   const quietZone = await evaluate(admin, `(() => {
     const svg = document.querySelector('[role="dialog"] svg[height="256"]');
     const style = getComputedStyle(svg.parentElement);
@@ -562,7 +583,7 @@ async function run() {
   assert.equal(await evaluate(admin, `getComputedStyle(document.querySelector('[role="dialog"] svg[height="256"]').parentElement).backgroundColor`), 'rgb(255, 255, 255)')
   await key(admin, 'Escape')
   admin.setSize(820, 1120)
-  console.log('PASS Electron QR quiet zone in dark/light themes and a narrow window')
+  console.log('PASS Electron QR: address asked on opening (name, IP fallback, never 127.0.0.1), web app manifest, quiet zone in dark/light themes and a narrow window')
 
   await openSettings(admin)
   await waitFor(admin, `document.body.innerText.includes('Lives')`)
