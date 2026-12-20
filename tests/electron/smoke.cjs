@@ -646,6 +646,46 @@ async function run() {
   singer.close()
   console.log('PASS menu: admin blocks, crown in the header, guests Chanteur by default then Musicien')
 
+  // "Objection votre honneur": a musician flags the grid in one tap; the image on musicians' iPads only,
+  // a short message for the admin, the grid in « Grilles à corriger » with the musician's name.
+  const joinAs = async (name, role, partition) => {
+    const w = new BrowserWindow({ width: 820, height: 1120, show: true, webPreferences: { partition, backgroundThrottling: false } })
+    await w.loadURL('http://localhost:18081/join')
+    await waitFor(w, `!!document.querySelector('input[name="userName"]')`)
+    await evaluate(w, `localStorage.setItem('karaoke:guestRole', ${JSON.stringify(role)})`)
+    await fill(w, 'input[name="userName"]', name)
+    await clickText(w, 'Rejoindre la session')
+    await waitFor(w, `(document.getElementById('song-lines')?.innerText.length ?? 0) > 20`)
+    return w
+  }
+  const paul = await joinAs('Paul', 'musicien', 'smoke-objection-paul')
+  const julie = await joinAs('Julie', 'musicien', 'smoke-objection-julie')
+  const chanteur = await joinAs('Chanteur', 'chanteur', 'smoke-objection-chanteur')
+  assert.equal(await evaluate(chanteur, `!!document.querySelector('[data-objection-button]')`), false, 'no Objection button for a singer')
+  assert.equal(await evaluate(admin, `!!document.querySelector('[data-objection-button]')`), false, 'no Objection button for the admin')
+  assert.ok(await evaluate(paul, `(() => { const b = document.querySelector('header [data-objection-button]'); const last = document.querySelector('header').lastElementChild.getBoundingClientRect();
+    return !!b && getComputedStyle(b).backgroundColor === 'rgb(30, 58, 138)' && last.right <= innerWidth })()`),
+    'dark blue Objection button in the header, which still fits an iPad-wide window')
+  await evaluate(paul, `document.querySelector('[data-objection-button]').click()`)
+  await waitFor(paul, `!!document.querySelector('[data-objection-image] img')`)
+  await waitFor(julie, `document.querySelector('[data-objection-image]')?.textContent.includes('Objection de Paul')`)
+  await waitFor(admin, `document.querySelector('[data-objection-admin]')?.innerText.includes('Objection ! Paul')`)
+  await delay(1000)
+  writeFileSync(join(root, 'out/electron-smoke/objection-musicien.png'), (await julie.webContents.capturePage()).toPNG())
+  assert.ok(await evaluate(julie, `(() => { const b = document.querySelector('[data-objection-button]'); return b.getBoundingClientRect().height < 50 })()`),
+    'the Objection label stays on one line')
+  writeFileSync(join(root, 'out/electron-smoke/objection-admin.png'), (await admin.webContents.capturePage()).toPNG())
+  assert.equal(await evaluate(chanteur, `!!document.querySelector('[data-objection-image]')`), false, 'a singer sees nothing')
+  assert.equal(await evaluate(paul, `document.querySelector('[data-objection-button]').disabled`), true, 'the button rests (no burst)')
+  const objected = await evaluate(admin, `fetch('/grid-flags').then(r => r.json())`)
+  const bySection = objected.flatMap((f) => f.sections).find((s) => s.by === 'Paul')
+  assert.ok(bySection, `the grid is in « Grilles à corriger » with Paul's name: ${JSON.stringify(objected)}`)
+  await waitFor(paul, `!document.querySelector('[data-objection-image]')`, 5000)
+  await evaluate(paul, `document.querySelector('[data-objection-undo]').click()`)
+  await waitFor(admin, `fetch('/grid-flags').then(r => r.json()).then(fs => !fs.some(f => f.sections.some(s => s.by === 'Paul')))`)
+  for (const w of [paul, julie, chanteur]) w.close()
+  console.log('PASS objection: dark blue button for musicians, image on musicians only, admin message, flagged with the name, undo')
+
   // "Mon retour" against a fake XR18: nothing until the admin switches it on, code once per device,
   // only aux sends written, changes made on the mixer come back, the grid is never resized.
   const { FakeXr18 } = require(join(root, 'node_modules/.cache/karaoke-fake-xr18/fake-xr18.cjs'))

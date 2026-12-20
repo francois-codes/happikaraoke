@@ -11,6 +11,7 @@ import { useStore } from '@/store'
 import { useRef } from 'react'
 import { useScrollMasterSync } from '@/lib/useScrollMasterSync'
 import { MixerPanel } from '@/components/Mixer/MixerPanel'
+import { ObjectionLayer } from '@/components/Objection/ObjectionLayer'
 
 export function SessionScreen() {
   const { isAdmin } = useStore()
@@ -26,6 +27,7 @@ export function SessionScreen() {
         <CommandMenu />
         <CoverLayer />
         {isAdmin && <GridFlagShortcut />}
+        <ObjectionLayer />
         {/* Wrapper so the structure bar sits over the right edge of the scroll area without scrolling with it. */}
         <div className="relative w-full">
           <div

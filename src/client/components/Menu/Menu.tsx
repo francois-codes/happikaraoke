@@ -10,9 +10,10 @@ import { Transpose } from '../Settings/Transpose'
 import { SoireeButton } from '../Soiree/SoireeButton'
 import { ScrollMasterButton } from '../Settings/ScrollMasterButton'
 import { MixerButton } from '../Mixer/MixerButton'
+import { ObjectionButton } from '../Objection/ObjectionButton'
 
 export const Menu: FC = () => {
-  const { currentSong, isAdmin } = useStore()
+  const { currentSong, isAdmin, guestRole } = useStore()
 
   const { song } = useSong(currentSong ?? undefined)
 
@@ -31,6 +32,7 @@ export const Menu: FC = () => {
         </h1>
       </div>
       <div className="flex items-center align-center gap-1 md:gap-2 lg:gap-4">
+        {!isAdmin && guestRole === 'musicien' && <ObjectionButton />}
         {isAdmin && <SoireeButton />}
         {isAdmin && !!window.electron && <SessionQueueButton />}
         {isAdmin && <Transpose />}

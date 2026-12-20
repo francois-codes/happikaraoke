@@ -1,3 +1,19 @@
+# Objection votre honneur (musiciens) — implémenté
+
+Objectif (Louis, 2026-12-20) : en mode Musicien, un bouton pour dire que la grille a un problème, accessible en plein morceau, avec un effet comique et grandiloquent. Maquette : `tasks/mockups/objection.html`.
+- [x] Bouton « Objection ! » bleu foncé avec une balance en picto blanc dans l'en-tête, en mode Musicien seulement (`ObjectionButton`) ; au repos 4 s après un tap (pas de rafale).
+- [x] `POST /grid-flags/objection` (tout utilisateur de la session ouverte) : ajoute la grille à « Grilles à corriger » avec la partie jouée et le prénom (`sections[].by`) ; message `grid-flags:objection` à tous les écrans.
+- [x] Image « Objection votre honneur » (`src/client/assets/objection.webp`) ~2,6 s sur les iPads des musiciens, celui qui objecte compris : flash, zoom brutal, secousse, « Objection de Paul ! » ; un tap la ferme. Rien chez les chanteurs ; petit message « Objection ! Paul · Refrain » (même picto) chez l'admin (`ObjectionLayer`).
+- [x] « Annuler » 8 s chez celui qui a objecté (`POST /grid-flags/objection-undo`, seulement sa propre objection).
+- [x] Liste « Grilles à corriger » : « Refrain (objection de Paul) ».
+- [ ] Plus tard : Tabmania n'affiche que le nom de la partie (pas encore « objection de … ») ; image « Malédiction du Karaoké » gardée pour plus tard (pas dans l'app).
+
+## What I tested
+
+- `npm run typecheck` OK ; `npm run test:regression` OK (nouveau test : objection enregistrée avec le prénom, seul son auteur peut l'annuler, jamais une marque de l'admin).
+- `npm run test:electron` OK en entier (28 PASS) : Paul et Julie (musiciens) et un chanteur rejoignent sur une largeur d'iPad ; bouton bleu foncé chez les musiciens seulement, l'en-tête tient, le texte sur une ligne ; tap de Paul → image chez Paul et Julie, rien chez le chanteur, message chez l'admin, grille dans `/grid-flags` avec `by: Paul`, bouton au repos ; Annuler retire l'objection. Captures : `out/electron-smoke/objection-musicien.png`, `objection-admin.png`.
+- Non fait : vrai iPad.
+
 # Mon retour (table XR18) façon MX-Q — implémenté (sans vu-mètres)
 
 Objectif (demande de Louis, 2026-12-07/08) : chaque musicien règle son propre retour (bus aux mono de la XR18) depuis son iPad, dans HappiKaraoke, comme MX-Q. Prototype validé : `tasks/mockups/mon-retour-ipad.html` (en ligne : https://claude.ai/artifact/UhSQYULhZAR17izYwiBDGU).

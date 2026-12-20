@@ -11,7 +11,8 @@ import {
   readGridFlags,
   removeGridFlag,
   setGridFlagNote,
-  undoGridFlag
+  undoGridFlag,
+  undoGridObjection
 } from '../../src/shared/lib/data/gridFlags'
 
 function songsFolder(): string {
@@ -83,4 +84,21 @@ test('unknown songs are refused and a corrupt file reads as an empty list', () =
   assert.throws(() => addGridFlag(folder, 'Inconnu - Rien', 'Couplet'))
   writeFileSync(join(folder, GRID_FLAGS_FILE), '{ pas du json')
   assert.deepEqual(readGridFlags(folder), [])
+})
+
+test("a musician's objection is stored with their name; only they can undo it", () => {
+  const folder = songsFolder()
+  addGridFlag(folder, 'Artiste - Chanson', 'Couplet', new Date('2026-11-08T20:00:00Z'))
+  const objection = addGridFlag(folder, 'Artiste - Chanson', 'Refrain', new Date('2026-11-08T20:01:00Z'), ' Paul ')
+  const flag = readGridFlags(folder)[0]
+  assert.deepEqual(flag.sections.map((s) => [s.name, s.by]), [['Couplet', undefined], ['Refrain', 'Paul']])
+
+  undoGridObjection(folder, objection.flag.file, objection.markedAt, 'Julie')
+  assert.equal(readGridFlags(folder)[0].sections.length, 2, "someone else cannot undo Paul's objection")
+  const admin = readGridFlags(folder)[0].sections[0]
+  undoGridObjection(folder, objection.flag.file, admin.markedAt, 'Paul')
+  assert.equal(readGridFlags(folder)[0].sections.length, 2, "an objection undo never removes the admin's own mark")
+
+  undoGridObjection(folder, objection.flag.file, objection.markedAt, 'Paul')
+  assert.deepEqual(readGridFlags(folder)[0].sections.map((s) => s.name), ['Couplet'])
 })
